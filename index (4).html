@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="vi"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwODg5OTA4NTk2MDYyNTQ0ODQ5NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzY1MDE5MzI4MDNiODQ0NWZfaW5kZXguaHRtbC0yMSJ9LCJleHAiOjE3OTYwMTc1ODYsImlhdCI6MTc5NjAxMzk4NiwiYWxnIjoiUlMyNTYifQ.jaS2Z1LlMt9xHvBuxCAAJSNQVo4VseTlF7FKHX9rM4wXxutnLxma1MuaU2fU8-xpqptlAS8i7yzthWtsj89klfICAJFJE_wQNUfplv9-vLdztAZhdYmF3YjRTU8gGDXwPy45uF7YrB9flu_xbFZ0vmFJMtFHiAQUebWx9CtswpsHfr8idNtgIu9Guw5x6Dbbi0Hxx6Ur6s-Ub0BXpm8nWHLYYfGnCnRPmdCPKfVawr23hiYFP6WTTE2fB-U6f_aMdITwf_uf1WtqPAOjFfOwXFq7XzgQHALotxN2EQ3TcuGB0rf-0vfZwjAVpug4QvpciMNnhD8Cva7cHZCFNhafMg","c_6501932803b8445f_index.html-21")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra Cứu Hồ Sơ Đăng Ký Định Danh (Brandname) - Chuẩn 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-5{bottom:1.25rem}.left-3\.5{left:0.875rem}.right-0{right:0px}.right-5{right:1.25rem}.top-0{top:0px}.top-1\/2{top:50%}.top-24{top:6rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-4{margin-bottom:1rem}.ml-0\.5{margin-left:0.125rem}.ml-auto{margin-left:auto}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-12{margin-top:3rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-full{height:100%}.h-5{height:1.25rem}.max-h-\[760px\]{max-height:760px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-16{width:4rem}.w-6{width:1.5rem}.w-60{width:15rem}.w-7{width:1.75rem}.w-full{width:100%}.w-5{width:1.25rem}.min-w-0{min-width:0px}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-amber-200\/60{border-color:rgb(253 230 138 / 0.6)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-blue-100{--tw-border-opacity:1;border-color:rgb(219 234 254 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-400\/30{border-color:rgb(96 165 250 / 0.3)}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-l-blue-600{--tw-border-opacity:1;border-left-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.border-l-transparent{border-left-color:transparent}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50\/80{background-color:rgb(248 250 252 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-blue-50\/80{background-color:rgb(239 246 255 / 0.8)}.bg-slate-50\/50{background-color:rgb(248 250 252 / 0.5)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-blue-50{--tw-gradient-from:#eff6ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(239 246 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-blue-950{--tw-gradient-to:rgb(23 37 84 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #172554 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-50{--tw-gradient-to:#eef2ff var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-4{padding-bottom:1rem}.pb-5{padding-bottom:1.25rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-900\/90{color:rgb(120 53 15 / 0.9)}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-400\/30{--tw-shadow-color:rgb(96 165 250 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/20{--tw-shadow-color:rgb(37 99 235 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:text-amber-950:hover{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.hover\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.hover\:text-blue-800:hover{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(245 158 11 / var(--tw-ring-opacity, 1))}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:gap-4{gap:1rem}.sm\:space-x-6 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1.5rem * var(--tw-space-x-reverse));margin-left:calc(1.5rem * calc(1 - var(--tw-space-x-reverse)))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-5{grid-column:span 5 / span 5}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header & Quick Access Bar -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shadow-blue-400/30 shrink-0">
+                        <i class="fa-solid fa-shield-check text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Tra Cứu Hồ Sơ Định Danh</h1>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30 rounded-full">Brandname 2026</span>
+                        </div>
+                        <p class="text-xs text-slate-300">Hệ thống chuẩn hóa hồ sơ &amp; danh mục ngành nghề kinh doanh có điều kiện</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="https://drive.google.com/drive/folders/1daaGHSSF058fZ7vK89IHDHgts4sYigq8?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
+                        <i class="fa-brands fa-google-drive"></i>
+                        <span>Hồ sơ mẫu</span>
+                    </a>
+                    <a href="https://dichvucong.bocongan.gov.vn/bocongan/bothutuc/tthc?matt=61475" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white transition shadow-sm">
+                        <i class="fa-solid fa-building-shield"></i>
+                        <span>Cổng DVC Cục ANM</span>
+                    </a>
+                    <div class="relative group">
+                        <button type="button" onclick="toggleDNTray()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+                            <i class="fa-solid fa-magnifying-glass-chart text-amber-400"></i>
+                            <span>Tra cứu Doanh nghiệp</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+                        </button>
+                        <div id="dn-dropdown" class="hidden absolute right-0 mt-1.5 w-60 rounded-xl bg-white shadow-xl border border-slate-200 py-1.5 z-50 text-slate-800">
+                            <a href="https://masothue.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs hover:bg-slate-50 transition">
+                                <span class="font-medium">Tra cứu qua MaSoThue.com</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>
+                            </a>
+                            <a href="https://dichvuthongtin.dkkd.gov.vn/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs hover:bg-slate-50 transition border-t border-slate-100">
+                                <span class="font-medium">Cổng thông tin QG ĐKDN</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <a href="https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/cap-nhat-danh-muc-nganh-nghe-kinh-doanh-co-dieu-kien-moi-nhat-2026-19146.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 transition">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>Ngành KD có điều kiện</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-2 sm:space-x-6 overflow-x-auto no-scrollbar" aria-label="Tabs">
+                <button onclick="switchTab('lookup')" id="tab-lookup" class="tab-btn active-tab whitespace-nowrap py-3.5 px-2 border-b-2 text-sm flex items-center gap-2 transition border-transparent text-slate-500 font-medium">
+                    <i class="fa-solid fa-folder-tree"></i>
+                    <span>1. Tra cứu theo Lĩnh vực</span>
+                </button>
+                <button onclick="switchTab('generator')" id="tab-generator" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>2. Gợi ý bộ hồ sơ chuẩn</span>
+                </button>
+                <button onclick="switchTab('conditional')" id="tab-conditional" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-file-shield"></i>
+                    <span>3. Ngành nghề KD có điều kiện</span>
+                </button>
+                <button onclick="switchTab('gpkd-ocr')" id="tab-gpkd-ocr" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <span>4. Trích xuất GPKD (PDF / Ảnh)</span>
+                </button>
+                <button onclick="switchTab('data-sync')" id="tab-data-sync" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 text-sm hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition ml-auto border-blue-600 text-blue-600 font-semibold">
+                    <i id="sync-tab-lock-icon" class="fa-solid fa-lock text-amber-500"></i>
+                    <span>Đồng bộ Sheet / Folder</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Banner Hồ sơ bắt buộc cho tất cả lĩnh vực -->
+        <section class="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 px-5 py-3.5 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 cursor-pointer" onclick="toggleMandatorySection()">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">
+                        <i class="fa-solid fa-asterisk"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">Hồ sơ BẮT BUỘC cho TẤT CẢ lĩnh vực (3 giấy tờ cơ bản)</h2>
+                        <p class="text-xs text-slate-500">Áp dụng chung cho mọi doanh nghiệp/hộ kinh doanh khi khai báo định danh</p>
+                    </div>
+                </div>
+                <button type="button" class="text-xs font-semibold text-blue-700 hover:text-blue-800 flex items-center gap-1 bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-xs">
+                    <span id="mandatory-toggle-text">Thu gọn hướng dẫn VNeID</span>
+                    <i id="mandatory-toggle-icon" class="fa-solid fa-chevron-up transition-transform"></i>
+                </button>
+            </div>
+
+            <div id="mandatory-content" class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-5 space-y-3">
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">GPKD bản mới nhất (sau sáp nhập)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Giấy chứng nhận đăng ký doanh nghiệp / Hộ kinh doanh cập nhật địa giới hành chính mới nhất.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">CCCD người đại diện pháp luật</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Bản chụp/scan rõ nét 2 mặt Căn cước công dân còn hiệu lực của người đại diện pháp luật.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Hình ảnh CCCD người đại diện pháp luật trên VNeID</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Gồm 02 ảnh chụp màn hình từ ứng dụng VNeID định danh mức 2 theo hướng dẫn bên cạnh.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-amber-50/70 rounded-xl border border-amber-200/80 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-amber-800 font-bold text-sm mb-2.5">
+                            <i class="fa-solid fa-mobile-screen-button text-amber-600"></i>
+                            <span>Hướng dẫn chi tiết cách chụp hình ảnh CCCD trên VNeID</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-white p-3.5 rounded-xl border border-amber-200/60 shadow-2xs">
+                                <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-[11px] rounded mb-1.5">Bước 1: Địa giới hành chính mới</span>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Truy cập ứng dụng <strong>VNeID</strong> → vào mục <strong>Ví giấy tờ</strong> → chọn <strong>Xem thông tin chi tiết</strong> (Thẻ CCCD/Căn cước) → <strong>chụp màn hình</strong> hiển thị đầy đủ thông tin địa giới hành chính mới.
+                                </p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-amber-200/60 shadow-2xs">
+                                <span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-[11px] rounded mb-1.5">Bước 2: Lịch sử cấp thẻ</span>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Tại giao diện chụp màn hình ở Bước 1 → kéo xuống chọn mục <strong>Lịch sử cấp thẻ</strong> → chọn <strong>Xem chi tiết</strong> → <strong>chụp màn hình</strong> hiển thị thông tin lịch sử cấp thẻ.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-amber-200/60 flex items-center justify-between text-[11px] text-amber-800">
+                        <span><i class="fa-solid fa-circle-info mr-1"></i> Lưu ý: Ảnh chụp cần rõ nét, không bị cắt góc hoặc che khuất thông tin.</span>
+                        <a href="https://docs.google.com/spreadsheets/d/1dKLtrD4SSlj3N7MqjMx1Sr-u4ChcLXdRKxzOdg1L-hY/edit?gid=751099501#gid=751099501" target="_blank" rel="noopener noreferrer" class="font-semibold underline hover:text-amber-950">Mở Google Sheet gốc →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: MODULE TRA CỨU HỒ SƠ THEO LĨNH VỰC -->
+        <div id="view-lookup" class="space-y-6 animate-fade-in hidden">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-5 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-sector-input" oninput="filterSectors()" placeholder="Tìm lĩnh vực (VD: Bất động sản, Dược, Giáo dục, Bán lẻ...)" class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <select id="filter-group-select" onchange="filterSectors()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"><option value="ALL">Tất cả nhóm lĩnh vực (6 nhóm)</option><option value="Y tế, Dược phẩm &amp; Thẩm mỹ">Y tế, Dược phẩm &amp; Thẩm mỹ</option><option value="Thương mại, Bán lẻ &amp; Thực phẩm">Thương mại, Bán lẻ &amp; Thực phẩm</option><option value="Công nghệ thông tin, Viễn thông &amp; Truyền thông">Công nghệ thông tin, Viễn thông &amp; Truyền thông</option><option value="Giáo dục, Đào tạo &amp; Nhân lực">Giáo dục, Đào tạo &amp; Nhân lực</option><option value="Bất động sản &amp; Xây dựng">Bất động sản &amp; Xây dựng</option><option value="Ô tô, Xe máy, Vận tải &amp; Logistics">Ô tô, Xe máy, Vận tải &amp; Logistics</option></select>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <select id="filter-status-select" onchange="filterSectors()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="HAS_FOLDER">Đã có folder hồ sơ mẫu</option>
+                            <option value="NO_FOLDER">Chưa có folder mẫu</option>
+                            <option value="CONDITIONAL">Ngành KD có điều kiện</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="category-pills" class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" onclick="selectGroupPill('ALL')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-blue-600 text-white border-blue-600 shadow-2xs">
+                        Tất cả
+                    </button>
+                
+                    <button type="button" onclick="selectGroupPill('Y tế, Dược phẩm &amp; Thẩm mỹ')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        Y tế, Dược phẩm &amp; Thẩm mỹ
+                    </button>
+                
+                    <button type="button" onclick="selectGroupPill('Thương mại, Bán lẻ &amp; Thực phẩm')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        Thương mại, Bán lẻ &amp; Thực phẩm
+                    </button>
+                
+                    <button type="button" onclick="selectGroupPill('Công nghệ thông tin, Viễn thông &amp; Truyền thông')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        Công nghệ thông tin, Viễn thông &amp; Truyền thông
+                    </button>
+                
+                    <button type="button" onclick="selectGroupPill('Giáo dục, Đào tạo &amp; Nhân lực')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        Giáo dục, Đào tạo &amp; Nhân lực
+                    </button>
+                
+                    <button type="button" onclick="selectGroupPill('Bất động sản &amp; Xây dựng')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        Bất động sản &amp; Xây dựng
+                    </button>
+                
+                    <button type="button" onclick="selectGroupPill('Ô tô, Xe máy, Vận tải &amp; Logistics')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        Ô tô, Xe máy, Vận tải &amp; Logistics
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[760px]">
+                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Danh sách lĩnh vực (<span id="sector-count">14</span>)</span>
+                        <span class="text-[11px] text-slate-400">Chọn để xem chi tiết</span>
+                    </div>
+                    <div id="sector-list-container" class="divide-y divide-slate-100 overflow-y-auto custom-scrollbar flex-grow">
+                    <button type="button" onclick="selectSector('y-te')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 bg-blue-50/80 border-l-4 border-l-blue-600">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Y tế</div>
+                            <div class="text-[11px] text-slate-500">Y tế, Dược phẩm &amp; Thẩm mỹ</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-blue-600"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('benh-vien-phong-kham')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bệnh viện, phòng khám</div>
+                            <div class="text-[11px] text-slate-500">Y tế, Dược phẩm &amp; Thẩm mỹ</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('duoc')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Dược</div>
+                            <div class="text-[11px] text-slate-500">Y tế, Dược phẩm &amp; Thẩm mỹ</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('my-pham-ve-sinh')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bán buôn mỹ phẩm, chế phẩm vệ sinh</div>
+                            <div class="text-[11px] text-slate-500">Y tế, Dược phẩm &amp; Thẩm mỹ</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('cat-toc-lam-dau-goi-dau')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Cắt tóc, làm đầu, gội đầu</div>
+                            <div class="text-[11px] text-slate-500">Y tế, Dược phẩm &amp; Thẩm mỹ</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('ban-le')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bán lẻ</div>
+                            <div class="text-[11px] text-slate-500">Thương mại, Bán lẻ &amp; Thực phẩm</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('ban-buon-thuc-pham')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bán buôn thực phẩm</div>
+                            <div class="text-[11px] text-slate-500">Thương mại, Bán lẻ &amp; Thực phẩm</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('thuong-mai-dien-tu')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Thương mại điện tử</div>
+                            <div class="text-[11px] text-slate-500">Thương mại, Bán lẻ &amp; Thực phẩm</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('lap-trinh-cntt')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Lập trình máy vi tính, xuất bản phần mềm</div>
+                            <div class="text-[11px] text-slate-500">Công nghệ thông tin, Viễn thông &amp; Truyền thông</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('quang-cao')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Quảng cáo</div>
+                            <div class="text-[11px] text-slate-500">Công nghệ thông tin, Viễn thông &amp; Truyền thông</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('giao-duc')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Giáo dục</div>
+                            <div class="text-[11px] text-slate-500">Giáo dục, Đào tạo &amp; Nhân lực</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('bat-dong-san')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bất động sản</div>
+                            <div class="text-[11px] text-slate-500">Bất động sản &amp; Xây dựng</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('ban-o-to-xe-may')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bán ô tô, xe máy</div>
+                            <div class="text-[11px] text-slate-500">Ô tô, Xe máy, Vận tải &amp; Logistics</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                
+                    <button type="button" onclick="selectSector('bao-duong-sua-chua-o-to')" class="w-full text-left p-4 transition flex items-start justify-between gap-3 hover:bg-slate-50 border-l-4 border-l-transparent">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">Bảo dưỡng, sửa chữa ô tô</div>
+                            <div class="text-[11px] text-slate-500">Ô tô, Xe máy, Vận tải &amp; Logistics</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-300"></i>
+                    </button>
+                </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 sticky top-24" id="sector-detail-panel">
+                <div class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold mb-1.5">Y tế, Dược phẩm &amp; Thẩm mỹ</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Y tế</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            
+                                <a href="https://drive.google.com/drive/folders/1zitJVDqPALZ-a3MaPQOpAUKk0-S3HrQb?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+                                    <i class="fa-brands fa-google-drive"></i>
+                                    <span>Mở Folder Mẫu (Y tế)</span>
+                                </a>
+                            
+                            <button type="button" onclick="useSectorInGenerator('y-te')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Tạo checklist chuẩn</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines text-blue-600"></i>
+                            <span>Giấy tờ chuyên ngành bổ sung theo lĩnh vực (4 mục)</span>
+                        </h3>
+                        <ul class="space-y-2">
+                            
+                                <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <span>Bản khai đăng ký tên định danh (Mẫu số 01 theo Nghị định 91/2020/NĐ-CP).</span>
+                                </li>
+                            
+                                <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <span>Giấy phép hoạt động khám bệnh, chữa bệnh do Bộ Y tế hoặc Sở Y tế cấp (hoặc giấy tờ chứng minh chức năng/nhiệm vụ chuyên môn y tế theo quy định).</span>
+                                </li>
+                            
+                                <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <span>Giấy chứng nhận đăng ký doanh nghiệp / Quyết định thành lập có lĩnh vực y tế phù hợp.</span>
+                                </li>
+                            
+                                <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                    <span>Nếu đăng ký tên định danh gắn với thương hiệu/nhãn hiệu/sản phẩm của bên thứ ba: Bổ sung hợp đồng hợp tác/phân phối hoặc văn bản xác nhận/ủy quyền sử dụng thương hiệu hợp pháp.</span>
+                                </li>
+                            
+                        </ul>
+                    </div>
+
+                    
+                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-3">
+                    <div class="flex items-center gap-2 text-amber-900 font-bold text-xs uppercase tracking-wider">
+                        <i class="fa-solid fa-scale-balanced text-amber-600"></i>
+                        <span>Lưu ý Ngành nghề Kinh doanh Có điều kiện</span>
+                    </div>
+                    <p class="text-xs text-amber-900/90 leading-relaxed">Ngành nghề đầu tư kinh doanh có điều kiện thuộc lĩnh vực Y tế (Luật Khám bệnh, chữa bệnh &amp; Danh mục ngành nghề đầu tư kinh doanh có điều kiện 2026).</p>
+                    <div class="space-y-2">
+                        
+                            <div class="bg-white p-3 rounded-lg border border-amber-200/70">
+                                <div class="text-xs font-bold text-slate-800">[Cơ sở khám chữa bệnh / chuyên môn y tế] Giấy phép hoạt động khám bệnh, chữa bệnh</div>
+                                <div class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">Văn bản pháp lý chứng minh cơ sở đáp ứng điều kiện về cơ sở vật chất, thiết bị y tế và nhân sự chuyên môn theo quy định của Bộ Y tế / Sở Y tế.</div>
+                            </div>
+                        
+                            <div class="bg-white p-3 rounded-lg border border-amber-200/70">
+                                <div class="text-xs font-bold text-slate-800">[Người chịu trách nhiệm chuyên môn] Chứng chỉ / Giấy phép hành nghề khám bệnh, chữa bệnh</div>
+                                <div class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">Chứng minh nhân sự chịu trách nhiệm chuyên môn kỹ thuật có đủ điều kiện hành nghề theo phạm vi đăng ký.</div>
+                            </div>
+                        
+                    </div>
+                </div>
+            
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MODULE GỢI Ý HỒ SƠ CHUẨN -->
+        <div id="view-generator" class="hidden space-y-6 animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-2">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>Trợ lý tổng hợp hồ sơ thông minh</span>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900">Nhập thông tin doanh nghiệp</h2>
+                        <p class="text-xs text-slate-500 mt-1">Hệ thống tự động nhận diện loại hình theo Mã số thuế / CCCD HKD (10, 12 hoặc 13 số) và tổng hợp trọn bộ hồ sơ chuẩn xác theo lĩnh vực.</p>
+                    </div>
+
+                    <form id="dossier-generator-form" onsubmit="generateStandardDossier(event)" class="space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="input-mst" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                    Mã số thuế <span class="text-rose-500">*</span>
+                                </label>
+                                <a id="quick-masothue-link" href="https://masothue.com/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-blue-600 hover:underline flex items-center gap-1">
+                                    <span>Kiểm tra trên MaSoThue</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                </a>
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="relative flex-1">
+                                    <input type="text" id="input-mst" required="" placeholder="VD: 0312345678, 052091000270 (CCCD 12 số) hoặc -001" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-entity-type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Loại hình doanh nghiệp
+                            </label>
+                            <select id="input-entity-type" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                                <option value="CÔNG TY TNHH (1TV / 2TV trở lên)">Công ty Trách nhiệm hữu hạn (TNHH)</option>
+                                <option value="CÔNG TY CỔ PHẦN">Công ty Cổ phần (CTCP)</option>
+                                <option value="DOANH NGHIỆP TƯ NHÂN">Doanh nghiệp Tư nhân (DNTN)</option>
+                                <option value="CHI NHÁNH / VĂN PHÒNG ĐẠI DIỆN">Chi nhánh / Đơn vị phụ thuộc (MST 13 số)</option>
+                                <option value="HỘ KINH DOANH CÁ THỂ">Hộ kinh doanh cá thể (HKD)</option>
+                                <option value="TỔ CHỨC / ĐƠN VỊ SỰ NGHIỆP / HIỆP HỘI">Tổ chức / Đơn vị sự nghiệp / Trường học / Bệnh viện công</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="input-company-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Tên công ty / Đơn vị đăng ký <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="input-company-name" required="" placeholder="VD: CÔNG TY TNHH CÔNG NGHỆ VÀ GIẢI PHÁP ABC" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                        </div>
+
+                        <div>
+                            <label for="input-sector" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Lĩnh vực kinh doanh khai báo định danh <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="input-sector" required="" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"><option value="">-- Chọn lĩnh vực kinh doanh --</option><optgroup label="Y tế, Dược phẩm &amp; Thẩm mỹ"><option value="y-te">Y tế [KD có điều kiện]</option><option value="benh-vien-phong-kham">Bệnh viện, phòng khám [KD có điều kiện]</option><option value="duoc">Dược [KD có điều kiện]</option><option value="my-pham-ve-sinh">Bán buôn mỹ phẩm, chế phẩm vệ sinh [KD có điều kiện]</option><option value="cat-toc-lam-dau-goi-dau">Cắt tóc, làm đầu, gội đầu</option></optgroup><optgroup label="Thương mại, Bán lẻ &amp; Thực phẩm"><option value="ban-le">Bán lẻ</option><option value="ban-buon-thuc-pham">Bán buôn thực phẩm [KD có điều kiện]</option><option value="thuong-mai-dien-tu">Thương mại điện tử [KD có điều kiện]</option></optgroup><optgroup label="Công nghệ thông tin, Viễn thông &amp; Truyền thông"><option value="lap-trinh-cntt">Lập trình máy vi tính, xuất bản phần mềm</option><option value="quang-cao">Quảng cáo</option></optgroup><optgroup label="Giáo dục, Đào tạo &amp; Nhân lực"><option value="giao-duc">Giáo dục [KD có điều kiện]</option></optgroup><optgroup label="Bất động sản &amp; Xây dựng"><option value="bat-dong-san">Bất động sản [KD có điều kiện]</option></optgroup><optgroup label="Ô tô, Xe máy, Vận tải &amp; Logistics"><option value="ban-o-to-xe-may">Bán ô tô, xe máy</option><option value="bao-duong-sua-chua-o-to">Bảo dưỡng, sửa chữa ô tô [KD có điều kiện]</option></optgroup></select>
+                        </div>
+
+                        <div class="pt-2 flex items-center gap-3">
+                            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-circle-check"></i>
+                                <span>Tổng hợp bộ hồ sơ chuẩn</span>
+                            </button>
+                            <button type="button" onclick="resetGeneratorForm()" class="px-4 py-3 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                                Làm mới
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" id="generator-output-panel">
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4">
+                            <i class="fa-solid fa-folder-plus"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Chưa có dữ liệu tổng hợp</h3>
+                        <p class="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed">
+                            Vui lòng nhập <strong>Mã số thuế</strong>, <strong>Tên công ty</strong> và chọn <strong>Lĩnh vực kinh doanh</strong> ở cột bên trái, sau đó nhấn <em>"Tổng hợp bộ hồ sơ chuẩn"</em> để nhận checklist chi tiết và link hồ sơ mẫu tương ứng.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: NGÀNH NGHỀ KINH DOANH CÓ ĐIỀU KIỆN -->
+        <div id="view-conditional" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Mục 5 - Luật Đầu tư &amp; Cập nhật 2026</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">Danh mục Ngành nghề Kinh doanh Có điều kiện &amp; Hồ sơ chứng minh</h2>
+                        <p class="text-xs text-slate-500 mt-1">Tổng hợp đối chiếu từ Google Sheet định danh và Danh mục ngành nghề đầu tư kinh doanh có điều kiện mới nhất 2026.</p>
+                    </div>
+                    <a href="https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/cap-nhat-danh-muc-nganh-nghe-kinh-doanh-co-dieu-kien-moi-nhat-2026-19146.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition shrink-0">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Xem toàn văn Danh mục 2026</span>
+                    </a>
+                </div>
+
+                <div class="my-4 relative max-w-lg">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-conditional-input" oninput="renderConditionalTab()" placeholder="Tìm ngành kinh doanh có điều kiện hoặc loại giấy phép con..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                </div>
+
+                <div id="conditional-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Y tế</div>
+                    <p class="text-xs text-slate-600">Ngành nghề đầu tư kinh doanh có điều kiện thuộc lĩnh vực Y tế (Luật Khám bệnh, chữa bệnh &amp; Danh mục ngành nghề đầu tư kinh doanh có điều kiện 2026).</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Bệnh viện, phòng khám</div>
+                    <p class="text-xs text-slate-600">Kinh doanh dịch vụ khám bệnh, chữa bệnh là ngành nghề kinh doanh có điều kiện bắt buộc.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Dược</div>
+                    <p class="text-xs text-slate-600">Kinh doanh dược phẩm là ngành nghề kinh doanh có điều kiện theo Luật Dược.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Bán buôn mỹ phẩm, chế phẩm vệ sinh</div>
+                    <p class="text-xs text-slate-600">Sản xuất mỹ phẩm và kinh doanh chế phẩm diệt côn trùng, diệt khuẩn là ngành nghề kinh doanh có điều kiện.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Bán buôn thực phẩm</div>
+                    <p class="text-xs text-slate-600">Sản xuất, kinh doanh thực phẩm thuộc nhóm ngành nghề kinh doanh có điều kiện.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Thương mại điện tử</div>
+                    <p class="text-xs text-slate-600">Kinh doanh dịch vụ thương mại điện tử là ngành nghề kinh doanh có điều kiện.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Giáo dục</div>
+                    <p class="text-xs text-slate-600">Hoạt động giáo dục và đào tạo là ngành nghề kinh doanh có điều kiện.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Bất động sản</div>
+                    <p class="text-xs text-slate-600">Kinh doanh bất động sản và môi giới bất động sản là ngành nghề kinh doanh có điều kiện.</p>
+                </div>
+            
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">Bảo dưỡng, sửa chữa ô tô</div>
+                    <p class="text-xs text-slate-600">Kinh doanh dịch vụ bảo hành, bảo dưỡng xe ô tô là ngành nghề kinh doanh có điều kiện.</p>
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: MODULE TRÍCH XUẤT GPKD -->
+        <div id="view-gpkd-ocr" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center space-y-3">
+                <h2 class="text-lg font-bold text-slate-900">Trích xuất thông tin GPKD</h2>
+                <p class="text-xs text-slate-500">Vui lòng tải lên file GPKD để chuyển đổi thông tin.</p>
+                <input type="file" id="gpkd-file-input" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" class="hidden">
+                <button type="button" onclick="document.getElementById('gpkd-file-input').click()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Chọn file GPKD</button>
+                <textarea id="gpkd-raw-text-output" rows="6" class="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+            </div>
+        </div>
+
+        <!-- TAB 5: ĐỒNG BỘ GOOGLE SHEET & TỰ ĐỘNG GÁN FOLDER MỚI -->
+        <div id="view-data-sync" class="space-y-6 animate-fade-in">
+            <div id="sync-auth-gate" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-md mx-auto space-y-5 hidden">
+                <div class="text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mx-auto">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h2 class="text-lg font-bold text-slate-900">Xác thực quyền truy cập</h2>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Vui lòng đăng nhập tài khoản được cấp quyền để sử dụng chức năng <strong>Đồng bộ Google Sheet</strong> và <strong>Gán Folder mới</strong>.
+                    </p>
+                </div>
+
+                <form id="sync-login-form" onsubmit="handleSyncAdminLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label for="sync-admin-user" class="block text-xs font-bold text-slate-700 mb-1">Tên đăng nhập</label>
+                        <input type="text" id="sync-admin-user" required="" autocomplete="username" placeholder="Nhập tên đăng nhập" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="sync-admin-pass" class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu</label>
+                        <input type="password" id="sync-admin-pass" required="" autocomplete="current-password" placeholder="Nhập mật khẩu" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                    </div>
+                    <p id="sync-login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
+                    <button type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                        Đăng nhập
+                    </button>
+                </form>
+            </div>
+
+            <div id="sync-protected-content" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>Đang đăng nhập: <strong id="sync-logged-user-label">Quản trị viên Hệ thống (@admin)</strong></span>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
+                                Quản trị viên (Toàn quyền)
+                            </span>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900">Quản lý Dữ liệu, Đồng bộ Sheet &amp; Phân quyền Tài khoản</h2>
+                        <p class="text-xs text-slate-500">Đồng bộ dữ liệu từ Google Sheet, gán folder hồ sơ mẫu và xuất file `index.html` khi cần cập nhật bản mới.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="https://docs.google.com/spreadsheets/d/1dKLtrD4SSlj3N7MqjMx1Sr-u4ChcLXdRKxzOdg1L-hY/edit?gid=751099501#gid=751099501" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">
+                            <i class="fa-solid fa-table"></i>
+                            <span>Mở Google Sheet</span>
+                        </a>
+                        <a href="https://drive.google.com/drive/folders/1sklMLW_rLeFWFOBFGojaFbMuRKz1mPRV" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition">
+                            <i class="fa-brands fa-google-drive"></i>
+                            <span>Mở Drive Tổng</span>
+                        </a>
+                        <button type="button" onclick="changeAdminPasswordPrompt()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+                            <i class="fa-solid fa-key"></i>
+                            <span>Đổi mật khẩu</span>
+                        </button>
+                        <button type="button" onclick="logoutSyncAdmin()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Khóa / Đăng xuất</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-50/80 p-5 rounded-xl border border-slate-200 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-folder-plus text-blue-600"></i>
+                                <span>Tự động gán Link Folder hồ sơ mẫu mới</span>
+                            </h3>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Được phép</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Khi có folder hồ sơ mẫu mới trên Drive, nhập tên folder và link Google Drive — hệ thống sẽ tự động đối chiếu và gắn vào lĩnh vực tương ứng.
+                        </p>
+                        <div>
+                            <label for="new-folder-name" class="block text-xs font-semibold text-slate-700 mb-1">Tên Folder / Lĩnh vực</label>
+                            <input type="text" id="new-folder-name" placeholder="VD: Dịch vụ thẩm mỹ hoặc Logistics" class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="new-folder-url" class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive Folder</label>
+                            <input type="url" id="new-folder-url" placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button type="button" onclick="autoMapNewFolder()" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-link"></i>
+                            <span>Tự động ghép nối &amp; Cập nhật hệ thống</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50/80 p-5 rounded-xl border border-slate-200 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-down text-emerald-600"></i>
+                                <span>Đồng bộ dữ liệu từ Google Sheet</span>
+                            </h3>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Được phép</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Hệ thống đã tích hợp sẵn dữ liệu chuẩn từ Google Sheet. Bro có thể bấm đồng bộ trực tuyến (nếu Sheet bật quyền xem công khai) hoặc khôi phục dữ liệu gốc.
+                        </p>
+                        <div class="p-3.5 bg-white rounded-lg border border-slate-200 text-xs space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Tổng số lĩnh vực đang quản lý:</span>
+                                <span class="font-bold text-slate-800" id="sync-total-sectors">14</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Số lĩnh vực đã gắn Folder mẫu:</span>
+                                <span class="font-bold text-emerald-600" id="sync-mapped-folders">14</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Số ngành kinh doanh có điều kiện:</span>
+                                <span class="font-bold text-amber-600" id="sync-conditional-count">9</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <button type="button" onclick="syncFromGoogleSheet()" id="btn-sync-google-sheet" class="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Tải cập nhật từ Google Sheet</span>
+                            </button>
+                            <button type="button" onclick="resetDefaultData()" class="py-2.5 px-3.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg transition">
+                                Khôi phục gốc
+                            </button>
+                        </div>
+                        <div class="pt-1">
+                            <button type="button" onclick="downloadIndexHtmlFile()" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>Tải file index.html để đẩy lên GitHub</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Footer có nút tải file index.html tiện lợi khi cần đẩy lên GitHub -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div>
+                <strong>Hệ thống Tra cứu Hồ sơ Đăng ký Định danh (Brandname)</strong> • Cập nhật quy định 2026
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div>
+                <strong>Hệ thống Tra cứu Hồ sơ Đăng ký Định danh (Brandname)</strong> • Cập nhật quy định 2026
+            </div>
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                <a href="https://docs.google.com/spreadsheets/d/1dKLtrD4SSlj3N7MqjMx1Sr-u4ChcLXdRKxzOdg1L-hY/edit?gid=751099501#gid=751099501" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 transition">Nguồn Google Sheet</a>
+                <span>•</span>
+                <a href="https://drive.google.com/drive/folders/1sklMLW_rLeFWFOBFGojaFbMuRKz1mPRV" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 transition">Kho Hồ Sơ Mẫu</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const INITIAL_APPROVED_FOLDERS = [
+            { keyword: "Bệnh viện, phòng khám", folderName: "Bệnh viện - Phòng khám", url: "https://drive.google.com/drive/folders/1lPg6hXummWRjwhnD6IcS2kB4ajzjOHvT?usp=drive_link" },
+            { keyword: "Bán buôn mỹ phẩm, chế phẩm vệ sinh", folderName: "Bán buôn mỹ phẩm - chế phẩm vệ sinh", url: "https://drive.google.com/drive/folders/1c6ZeDgAiiHPAECB9XCfhVbv2p4TQv0Lo?usp=drive_link" },
+            { keyword: "Bán buôn thực phẩm", folderName: "Bán buôn thực phẩm", url: "https://drive.google.com/drive/folders/13nh4yUKo_dCCWzPvsyTsTEYs-fw5hHKg?usp=drive_link" },
+            { keyword: "Bán lẻ", folderName: "Bán lẻ", url: "https://drive.google.com/drive/folders/1LSkuCkYHaFRFseRCmRQIWMzPeCNukrdf?usp=drive_link" },
+            { keyword: "Bảo dưỡng, sửa chữa ô tô", folderName: "Bảo dưỡng - Sửa chữa ô tô", url: "https://drive.google.com/drive/folders/1V76yNod4cxLe2JyTQiZEn9JBSAPB1B4p?usp=drive_link" },
+            { keyword: "Bất động sản", folderName: "BDS", url: "https://drive.google.com/drive/folders/1rDvy_61k8JmIn5pobTMTQCll6g20zKHY?usp=drive_link" },
+            { keyword: "Cắt tóc, làm đầu, gội đầu", folderName: "Cắt tóc - làm đầu - gội đầu", url: "https://drive.google.com/drive/folders/1JiFgj5-JVF9rwDNON6qfWgQJk8Y_dUNy?usp=drive_link" },
+            { keyword: "Dược", folderName: "Dược", url: "https://drive.google.com/drive/folders/1y8kwTkAjLuCXtUYDs3Kmz9Hj45SNcu28?usp=drive_link" },
+            { keyword: "Giáo dục", folderName: "GIÁO DỤC", url: "https://drive.google.com/drive/folders/1fMqzZon7sVolZLdjwWwqAUL5nAWCttKw?usp=drive_link" },
+            { keyword: "Lập trình máy vi tính, xuất bản phần mềm", folderName: "Lập trình - CNTT", url: "https://drive.google.com/drive/folders/1oevWWjPtaoYrF-2r1_hYeVuh5gw2mC6p?usp=drive_link" },
+            { keyword: "Bán ô tô, xe máy", folderName: "Ô TÔ - XE MÁY", url: "https://drive.google.com/drive/folders/1MCDSHg9TiK2ZOZrodggwHKr2tFULdNFG?usp=drive_link" },
+            { keyword: "Quảng cáo", folderName: "Quảng cáo", url: "https://drive.google.com/drive/folders/1ibontyId96AJ3F2eLbFU_Jf5dOYUR7I1?usp=drive_link" },
+            { keyword: "Thương mại điện tử", folderName: "Sàn Thương mại ĐT", url: "https://drive.google.com/drive/folders/14bbr1LQGf7zvrPMouwEBZUVyPAWLJCo-?usp=drive_link" },
+            { keyword: "Y tế", folderName: "Y tế", url: "https://drive.google.com/drive/folders/1zitJVDqPALZ-a3MaPQOpAUKk0-S3HrQb?usp=drive_link" }
+        ];
+
+        const DEFAULT_SECTORS_DATA = [
+            {
+                id: "y-te",
+                name: "Y tế",
+                group: "Y tế, Dược phẩm & Thẩm mỹ",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01 theo Nghị định 91/2020/NĐ-CP).",
+                    "Giấy phép hoạt động khám bệnh, chữa bệnh do Bộ Y tế hoặc Sở Y tế cấp (hoặc giấy tờ chứng minh chức năng/nhiệm vụ chuyên môn y tế theo quy định).",
+                    "Giấy chứng nhận đăng ký doanh nghiệp / Quyết định thành lập có lĩnh vực y tế phù hợp.",
+                    "Nếu đăng ký tên định danh gắn với thương hiệu/nhãn hiệu/sản phẩm của bên thứ ba: Bổ sung hợp đồng hợp tác/phân phối hoặc văn bản xác nhận/ủy quyền sử dụng thương hiệu hợp pháp."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Ngành nghề đầu tư kinh doanh có điều kiện thuộc lĩnh vực Y tế (Luật Khám bệnh, chữa bệnh & Danh mục ngành nghề đầu tư kinh doanh có điều kiện 2026).",
+                    requiredPermits: [
+                        { title: "[Cơ sở khám chữa bệnh / chuyên môn y tế] Giấy phép hoạt động khám bệnh, chữa bệnh", desc: "Văn bản pháp lý chứng minh cơ sở đáp ứng điều kiện về cơ sở vật chất, thiết bị y tế và nhân sự chuyên môn theo quy định của Bộ Y tế / Sở Y tế." },
+                        { title: "[Người chịu trách nhiệm chuyên môn] Chứng chỉ / Giấy phép hành nghề khám bệnh, chữa bệnh", desc: "Chứng minh nhân sự chịu trách nhiệm chuyên môn kỹ thuật có đủ điều kiện hành nghề theo phạm vi đăng ký." }
+                    ]
+                },
+                aliases: ["y te", "co so y te"]
+            },
+            {
+                id: "benh-vien-phong-kham",
+                name: "Bệnh viện, phòng khám",
+                group: "Y tế, Dược phẩm & Thẩm mỹ",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Giấy phép hoạt động khám bệnh, chữa bệnh của Bệnh viện / Phòng khám đa khoa / Phòng khám chuyên khoa.",
+                    "Quyết định thành lập hoặc GPKD phù hợp."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Kinh doanh dịch vụ khám bệnh, chữa bệnh là ngành nghề kinh doanh có điều kiện bắt buộc.",
+                    requiredPermits: [
+                        { title: "[Bệnh viện / Phòng khám] Giấy phép hoạt động khám bệnh, chữa bệnh", desc: "Do Bộ Y tế hoặc Sở Y tế cấp phép." }
+                    ]
+                },
+                aliases: ["benh vien", "phong kham"]
+            },
+            {
+                id: "duoc",
+                name: "Dược",
+                group: "Y tế, Dược phẩm & Thẩm mỹ",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Giấy chứng nhận đủ điều kiện kinh doanh dược.",
+                    "Giấy chứng nhận đạt thực hành tốt (GPP / GDP / GMP) tương ứng phạm vi hoạt động."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Kinh doanh dược phẩm là ngành nghề kinh doanh có điều kiện theo Luật Dược.",
+                    requiredPermits: [
+                        { title: "[Kinh doanh dược] Giấy chứng nhận đủ điều kiện kinh doanh dược", desc: "Cấp theo phạm vi bán lẻ, bán buôn, bảo quản hoặc sản xuất." }
+                    ]
+                },
+                aliases: ["duoc", "nha thuoc"]
+            },
+            {
+                id: "my-pham-ve-sinh",
+                name: "Bán buôn mỹ phẩm, chế phẩm vệ sinh",
+                group: "Y tế, Dược phẩm & Thẩm mỹ",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Phiếu công bố sản phẩm mỹ phẩm đã được cấp số tiếp nhận.",
+                    "Giấy chứng nhận đăng ký lưu hành chế phẩm diệt côn trùng, diệt khuẩn (nếu có)."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Sản xuất mỹ phẩm và kinh doanh chế phẩm diệt côn trùng, diệt khuẩn là ngành nghề kinh doanh có điều kiện.",
+                    requiredPermits: [
+                        { title: "[Mỹ phẩm lưu hành] Phiếu công bố sản phẩm mỹ phẩm", desc: "Chứng minh sản phẩm lưu hành hợp lệ." }
+                    ]
+                },
+                aliases: ["my pham", "che pham ve sinh"]
+            },
+            {
+                id: "cat-toc-lam-dau-goi-dau",
+                name: "Cắt tóc, làm đầu, gội đầu",
+                group: "Y tế, Dược phẩm & Thẩm mỹ",
+                isConditional: false,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "GPKD có đăng ký ngành nghề dịch vụ cắt tóc, làm đầu, gội đầu."
+                ],
+                conditionalDetails: null,
+                aliases: ["cat toc", "lam dau", "goi dau"]
+            },
+            {
+                id: "ban-le",
+                name: "Bán lẻ",
+                group: "Thương mại, Bán lẻ & Thực phẩm",
+                isConditional: false,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "GPKD có đăng ký ngành nghề bán lẻ phù hợp với hàng hóa kinh doanh."
+                ],
+                conditionalDetails: null,
+                aliases: ["ban le", "cua hang ban le"]
+            },
+            {
+                id: "ban-buon-thuc-pham",
+                name: "Bán buôn thực phẩm",
+                group: "Thương mại, Bán lẻ & Thực phẩm",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm (ATTP)."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Sản xuất, kinh doanh thực phẩm thuộc nhóm ngành nghề kinh doanh có điều kiện.",
+                    requiredPermits: [
+                        { title: "[Cơ sở thực phẩm] Giấy chứng nhận cơ sở đủ điều kiện ATTP", desc: "Cấp theo quy định an toàn thực phẩm." }
+                    ]
+                },
+                aliases: ["thuc pham", "ban buon thuc pham"]
+            },
+            {
+                id: "thuong-mai-dien-tu",
+                name: "Thương mại điện tử",
+                group: "Thương mại, Bán lẻ & Thực phẩm",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Xác nhận đăng ký hoặc thông báo website/ứng dụng thương mại điện tử với Bộ Công Thương."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Kinh doanh dịch vụ thương mại điện tử là ngành nghề kinh doanh có điều kiện.",
+                    requiredPermits: [
+                        { title: "[Sàn / Website TMĐT] Xác nhận Đăng ký / Thông báo Bộ Công Thương", desc: "Theo quy định quản lý TMĐT." }
+                    ]
+                },
+                aliases: ["thuong mai dien tu", "tmdt"]
+            },
+            {
+                id: "lap-trinh-cntt",
+                name: "Lập trình máy vi tính, xuất bản phần mềm",
+                group: "Công nghệ thông tin, Viễn thông & Truyền thông",
+                isConditional: false,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "GPKD có đăng ký mã ngành lập trình máy vi tính hoặc xuất bản phần mềm."
+                ],
+                conditionalDetails: null,
+                aliases: ["lap trinh", "phan mem", "cntt"]
+            },
+            {
+                id: "quang-cao",
+                name: "Quảng cáo",
+                group: "Công nghệ thông tin, Viễn thông & Truyền thông",
+                isConditional: false,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "GPKD có đăng ký ngành nghề Quảng cáo."
+                ],
+                conditionalDetails: null,
+                aliases: ["quang cao", "marketing"]
+            },
+            {
+                id: "giao-duc",
+                name: "Giáo dục",
+                group: "Giáo dục, Đào tạo & Nhân lực",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Quyết định cho phép thành lập và Quyết định cho phép hoạt động giáo dục."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Hoạt động giáo dục và đào tạo là ngành nghề kinh doanh có điều kiện.",
+                    requiredPermits: [
+                        { title: "[Cơ sở giáo dục] Quyết định cho phép hoạt động giáo dục", desc: "Do cơ quan có thẩm quyền cấp." }
+                    ]
+                },
+                aliases: ["giao duc", "dao tao", "truong hoc"]
+            },
+            {
+                id: "bat-dong-san",
+                name: "Bất động sản",
+                group: "Bất động sản & Xây dựng",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "GPKD có ngành nghề Kinh doanh bất động sản hoặc Môi giới bất động sản.",
+                    "Hợp đồng môi giới / phân phối hoặc hồ sơ pháp lý dự án tương ứng."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Kinh doanh bất động sản và môi giới bất động sản là ngành nghề kinh doanh có điều kiện.",
+                    requiredPermits: [
+                        { title: "[Bất động sản] Giấy phép / Hồ sơ pháp lý dự án hoặc hợp đồng phân phối", desc: "Tùy theo vai trò chủ đầu tư hay đơn vị môi giới." }
+                    ]
+                },
+                aliases: ["bat dong san", "bds", "nha dat"]
+            },
+            {
+                id: "ban-o-to-xe-may",
+                name: "Bán ô tô, xe máy",
+                group: "Ô tô, Xe máy, Vận tải & Logistics",
+                isConditional: false,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "GPKD có đăng ký ngành nghề bán buôn hoặc bán lẻ ô tô, xe máy."
+                ],
+                conditionalDetails: null,
+                aliases: ["o to", "xe may"]
+            },
+            {
+                id: "bao-duong-sua-chua-o-to",
+                name: "Bảo dưỡng, sửa chữa ô tô",
+                group: "Ô tô, Xe máy, Vận tải & Logistics",
+                isConditional: true,
+                sheetDocs: [
+                    "Bản khai đăng ký tên định danh (Mẫu số 01).",
+                    "Giấy chứng nhận cơ sở bảo hành, bảo dưỡng ô tô (nếu thuộc diện) và hồ sơ PCCC/môi trường."
+                ],
+                conditionalDetails: {
+                    legalBasis: "Kinh doanh dịch vụ bảo hành, bảo dưỡng xe ô tô là ngành nghề kinh doanh có điều kiện.",
+                    requiredPermits: [
+                        { title: "[Bảo dưỡng ô tô] Giấy chứng nhận cơ sở bảo hành, bảo dưỡng ô tô", desc: "Đáp ứng điều kiện cơ sở vật chất, PCCC và môi trường." }
+                    ]
+                },
+                aliases: ["sua chua o to", "bao duong o to"]
+            }
+        ];
+
+        let sectorsData = [];
+        let approvedFolders = [];
+        let selectedSectorId = null;
+
+        function normalizeText(str) {
+            if (!str) return "";
+            return str.toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .replace(/[^a-z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem('brandname_sectors_v1', JSON.stringify(sectorsData));
+                localStorage.setItem('brandname_folders_v1', JSON.stringify(approvedFolders));
+            } catch (e) {}
+        }
+
+        function attachFoldersToSectors() {
+            sectorsData.forEach(sector => {
+                sector.folderInfo = null;
+                const normSectorName = normalizeText(sector.name);
+                const normAliases = (sector.aliases || []).map(a => normalizeText(a));
+                for (const folder of approvedFolders) {
+                    const normKeyword = normalizeText(folder.keyword);
+                    const normFolderName = normalizeText(folder.folderName);
+                    if (
+                        normSectorName === normKeyword ||
+                        normSectorName === normFolderName ||
+                        normAliases.includes(normKeyword) ||
+                        normAliases.includes(normFolderName) ||
+                        (normKeyword.length > 4 && normSectorName.includes(normKeyword))
+                    ) {
+                        sector.folderInfo = { folderName: folder.folderName, url: folder.url };
+                        break;
+                    }
+                }
+            });
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+            const toast = document.createElement("div");
+            toast.className = "pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border bg-slate-900 text-white border-slate-700 shadow-lg text-xs animate-fade-in";
+            toast.innerHTML = `<span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function downloadIndexHtmlFile() {
+            try {
+                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "index.html";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast("Đã tải file index.html mới nhất về máy!", "success");
+            } catch (err) {
+                showToast("Không thể tải tự động, bro hãy copy code trực tiếp nhé.", "error");
+            }
+        }
+
+        function switchTab(tabName) {
+            const views = ["lookup", "generator", "conditional", "gpkd-ocr", "data-sync"];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`)?.classList.toggle("hidden", v !== tabName);
+                const tabEl = document.getElementById(`tab-${v}`);
+                if (tabEl) {
+                    if (v === tabName) {
+                        tabEl.classList.add("border-blue-600", "text-blue-600", "font-semibold");
+                        tabEl.classList.remove("border-transparent", "text-slate-500", "font-medium");
+                    } else {
+                        tabEl.classList.remove("border-blue-600", "text-blue-600", "font-semibold");
+                        tabEl.classList.add("border-transparent", "text-slate-500", "font-medium");
+                    }
+                }
+            });
+            if (tabName === "data-sync") {
+                renderSyncAuthUI();
+                updateSyncStats();
+            }
+        }
+
+        function toggleDNTray() {
+            document.getElementById("dn-dropdown")?.classList.toggle("hidden");
+        }
+
+        function toggleMandatorySection() {
+            const content = document.getElementById("mandatory-content");
+            const text = document.getElementById("mandatory-toggle-text");
+            const icon = document.getElementById("mandatory-toggle-icon");
+            if (!content) return;
+            const isHidden = content.classList.toggle("hidden");
+            if (text) text.textContent = isHidden ? "Mở rộng hướng dẫn VNeID" : "Thu gọn hướng dẫn VNeID";
+            if (icon) icon.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+        }
+
+        function getUniqueGroups() {
+            const groups = [];
+            sectorsData.forEach(s => {
+                if (s.group && !groups.includes(s.group)) groups.push(s.group);
+            });
+            return groups;
+        }
+
+        function populateGroupDropdown() {
+            const select = document.getElementById("filter-group-select");
+            if (!select) return;
+            const groups = getUniqueGroups();
+            select.innerHTML = `<option value="ALL">Tất cả nhóm lĩnh vực (${groups.length} nhóm)</option>` +
+                groups.map(g => `<option value="${g}">${g}</option>`).join("");
+        }
+
+        function populateCategoryPills() {
+            const container = document.getElementById("category-pills");
+            if (!container) return;
+            const selectedGroup = document.getElementById("filter-group-select")?.value || "ALL";
+            const groups = ["ALL", ...getUniqueGroups()];
+            container.innerHTML = groups.map(g => {
+                const isActive = selectedGroup === g;
+                return `
+                    <button type="button" onclick="selectGroupPill('${g.replace(/'/g, "\\'")}')"
+                            class="px-3 py-1 rounded-full text-xs font-medium transition border ${isActive
+                                ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
+                                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">
+                        ${g === "ALL" ? "Tất cả" : g}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectGroupPill(groupVal) {
+            const select = document.getElementById("filter-group-select");
+            if (select) select.value = groupVal;
+            filterSectors();
+        }
+
+        function filterSectors() {
+            const keyword = normalizeText(document.getElementById("search-sector-input")?.value || "");
+            const groupFilter = document.getElementById("filter-group-select")?.value || "ALL";
+            const statusFilter = document.getElementById("filter-status-select")?.value || "ALL";
+            populateCategoryPills();
+
+            const filtered = sectorsData.filter(s => {
+                if (groupFilter !== "ALL" && s.group !== groupFilter) return false;
+                if (statusFilter === "HAS_FOLDER" && !s.folderInfo) return false;
+                if (statusFilter === "NO_FOLDER" && s.folderInfo) return false;
+                if (statusFilter === "CONDITIONAL" && !s.isConditional) return false;
+                if (keyword) {
+                    const haystack = normalizeText([s.name, s.group, ...(s.aliases || []), ...(s.sheetDocs || [])].join(" "));
+                    if (!haystack.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            const countEl = document.getElementById("sector-count");
+            if (countEl) countEl.textContent = filtered.length;
+
+            const listContainer = document.getElementById("sector-list-container");
+            if (!listContainer) return;
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Không tìm thấy lĩnh vực phù hợp.</div>`;
+                renderSectorDetail(null);
+                return;
+            }
+
+            if (!selectedSectorId || !filtered.some(s => s.id === selectedSectorId)) {
+                selectedSectorId = filtered[0].id;
+            }
+
+            listContainer.innerHTML = filtered.map(s => {
+                const isSelected = s.id === selectedSectorId;
+                return `
+                    <button type="button" onclick="selectSector('${s.id}')"
+                            class="w-full text-left p-4 transition flex items-start justify-between gap-3 ${isSelected
+                                ? "bg-blue-50/80 border-l-4 border-l-blue-600"
+                                : "hover:bg-slate-50 border-l-4 border-l-transparent"}">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">${s.name}</div>
+                            <div class="text-[11px] text-slate-500">${s.group}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                ${s.folderInfo
+                                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i class="fa-brands fa-google-drive"></i> Có hồ sơ mẫu</span>`
+                                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium">Chưa có folder mẫu</span>`
+                                }
+                                ${s.isConditional
+                                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold"><i class="fa-solid fa-shield-halved"></i> KD có điều kiện</span>`
+                                    : ""
+                                }
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs mt-1 ${isSelected ? "text-blue-600" : "text-slate-300"}"></i>
+                    </button>
+                `;
+            }).join("");
+
+            renderSectorDetail(filtered.find(s => s.id === selectedSectorId) || filtered[0]);
+        }
+
+        function selectSector(sectorId) {
+            selectedSectorId = sectorId;
+            filterSectors();
+        }
+
+        function renderSectorDetail(sector) {
+            const panel = document.getElementById("sector-detail-panel");
+            if (!panel || !sector) return;
+
+            const conditionalHtml = sector.isConditional && sector.conditionalDetails ? `
+                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-3">
+                    <div class="flex items-center gap-2 text-amber-900 font-bold text-xs uppercase tracking-wider">
+                        <i class="fa-solid fa-scale-balanced text-amber-600"></i>
+                        <span>Lưu ý Ngành nghề Kinh doanh Có điều kiện</span>
+                    </div>
+                    <p class="text-xs text-amber-900/90 leading-relaxed">${sector.conditionalDetails.legalBasis}</p>
+                    <div class="space-y-2">
+                        ${sector.conditionalDetails.requiredPermits.map(p => `
+                            <div class="bg-white p-3 rounded-lg border border-amber-200/70">
+                                <div class="text-xs font-bold text-slate-800">${p.title}</div>
+                                <div class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${p.desc}</div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            panel.innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold mb-1.5">${sector.group}</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">${sector.name}</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            ${sector.folderInfo ? `
+                                <a href="${sector.folderInfo.url}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+                                    <i class="fa-brands fa-google-drive"></i>
+                                    <span>Mở Folder Mẫu (${sector.folderInfo.folderName})</span>
+                                </a>
+                            ` : ""}
+                            <button type="button" onclick="useSectorInGenerator('${sector.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Tạo checklist chuẩn</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines text-blue-600"></i>
+                            <span>Giấy tờ chuyên ngành bổ sung theo lĩnh vực (${sector.sheetDocs.length} mục)</span>
+                        </h3>
+                        <ul class="space-y-2">
+                            ${sector.sheetDocs.map((doc, idx) => `
+                                <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                    <span>${doc}</span>
+                                </li>
+                            `).join("")}
+                        </ul>
+                    </div>
+
+                    ${conditionalHtml}
+                </div>
+            `;
+        }
+
+        function useSectorInGenerator(sectorId) {
+            switchTab("generator");
+            const select = document.getElementById("input-sector");
+            if (select) select.value = sectorId;
+        }
+
+        function populateGeneratorSectorSelect() {
+            const select = document.getElementById("input-sector");
+            if (!select) return;
+            const groups = getUniqueGroups();
+            select.innerHTML = `<option value="">-- Chọn lĩnh vực kinh doanh --</option>` +
+                groups.map(g => {
+                    const items = sectorsData.filter(s => s.group === g);
+                    return `<optgroup label="${g}">${items.map(s =>
+                        `<option value="${s.id}">${s.name}${s.isConditional ? " [KD có điều kiện]" : ""}</option>`
+                    ).join("")}</optgroup>`;
+                }).join("");
+        }
+
+        function generateStandardDossier(event) {
+            event.preventDefault();
+            const mst = document.getElementById("input-mst")?.value.trim() || "";
+            const entityType = document.getElementById("input-entity-type")?.value || "";
+            const companyName = document.getElementById("input-company-name")?.value.trim() || "";
+            const sectorId = document.getElementById("input-sector")?.value || "";
+            const sector = sectorsData.find(s => s.id === sectorId);
+            if (!mst || !companyName || !sector) return;
+
+            const outputPanel = document.getElementById("generator-output-panel");
+            if (!outputPanel) return;
+
+            const mandatoryDocs = [
+                "GPKD / Giấy chứng nhận đăng ký doanh nghiệp / Hộ kinh doanh bản mới nhất (cập nhật địa giới hành chính sau sáp nhập).",
+                "CCCD người đại diện pháp luật (bản chụp/scan rõ nét 2 mặt còn hiệu lực).",
+                "02 ảnh chụp màn hình CCCD trên ứng dụng VNeID mức 2 (Bước 1: Thông tin chi tiết địa giới hành chính mới; Bước 2: Chi tiết lịch sử cấp thẻ)."
+            ];
+
+            outputPanel.innerHTML = `
+                <div class="space-y-5 animate-fade-in">
+                    <div class="pb-4 border-b border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-900">${companyName}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">MST: <strong>${mst}</strong> &bull; ${entityType} &bull; Lĩnh vực: <strong>${sector.name}</strong></p>
+                    </div>
+                    <div class="space-y-2">
+                        ${mandatoryDocs.map((d, i) => `<div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 text-xs"><strong>${i + 1}.</strong> ${d}</div>`).join("")}
+                        ${sector.sheetDocs.map((d, i) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs"><strong>${mandatoryDocs.length + i + 1}.</strong> ${d}</div>`).join("")}
+                    </div>
+                </div>
+            `;
+            showToast("Đã tổng hợp xong bộ hồ sơ chuẩn!", "success");
+        }
+
+        function resetGeneratorForm() {
+            document.getElementById("dossier-generator-form")?.reset();
+        }
+
+        function renderConditionalTab() {
+            const grid = document.getElementById("conditional-cards-grid");
+            if (!grid) return;
+            const query = normalizeText(document.getElementById("search-conditional-input")?.value || "");
+            const items = sectorsData.filter(s => s.isConditional && (!query || normalizeText(`${s.name} ${s.group}`).includes(query)));
+            grid.innerHTML = items.map(s => `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-2">
+                    <div class="text-sm font-bold text-slate-900">${s.name}</div>
+                    <p class="text-xs text-slate-600">${s.conditionalDetails?.legalBasis || ""}</p>
+                </div>
+            `).join("");
+        }
+
+        const DEFAULT_SYNC_USERS = [
+            { username: "admin", password: "admin@2026", fullName: "Quản trị viên Hệ thống", role: "ADMIN" }
+        ];
+
+        let currentSyncUserObj = null;
+
+        function getSyncUsersList() {
+            try {
+                const saved = localStorage.getItem('brandname_sync_users_v2');
+                if (saved) return JSON.parse(saved);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_SYNC_USERS));
+        }
+
+        function checkSyncAuthSession() {
+            try {
+                const session = sessionStorage.getItem('brandname_sync_auth_session');
+                if (session) {
+                    const parsed = JSON.parse(session);
+                    const found = getSyncUsersList().find(u => u.username.toLowerCase() === String(parsed.username || "").toLowerCase());
+                    if (found) {
+                        currentSyncUserObj = found;
+                        return true;
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function renderSyncAuthUI() {
+            const authed = checkSyncAuthSession();
+            document.getElementById('sync-auth-gate')?.classList.toggle('hidden', authed);
+            document.getElementById('sync-protected-content')?.classList.toggle('hidden', !authed);
+            document.getElementById('tab-gpkd-ocr')?.classList.toggle('hidden', !authed);
+            if (authed && currentSyncUserObj) {
+                const label = document.getElementById('sync-logged-user-label');
+                if (label) label.textContent = `${currentSyncUserObj.fullName} (@${currentSyncUserObj.username})`;
+            }
+            applyOwnerDownloadVisibility();
+        }
+
+        function handleSyncAdminLogin(event) {
+            event.preventDefault();
+            const userInput = document.getElementById('sync-admin-user').value.trim();
+            const passInput = document.getElementById('sync-admin-pass').value;
+            const matchedUser = getSyncUsersList().find(u => u.username.toLowerCase() === userInput.toLowerCase() && u.password === passInput);
+            if (matchedUser) {
+                currentSyncUserObj = matchedUser;
+                sessionStorage.setItem('brandname_sync_auth_session', JSON.stringify({ authenticated: true, username: matchedUser.username }));
+                renderSyncAuthUI();
+                showToast("Đăng nhập thành công!", "success");
+            } else {
+                const err = document.getElementById('sync-login-error');
+                if (err) { err.textContent = "Tên đăng nhập hoặc mật khẩu không chính xác!"; err.classList.remove('hidden'); }
+            }
+        }
+
+        function logoutSyncAdmin() {
+            currentSyncUserObj = null;
+            sessionStorage.removeItem('brandname_sync_auth_session');
+            try {
+                sessionStorage.removeItem("brandname_owner_download_enabled");
+            } catch (e) {}
+            renderSyncAuthUI();
+        }
+
+        function updateSyncStats() {
+            const totalEl = document.getElementById('sync-total-sectors');
+            const mappedEl = document.getElementById('sync-mapped-folders');
+            const condEl = document.getElementById('sync-conditional-count');
+            if (totalEl) totalEl.textContent = sectorsData.length;
+            if (mappedEl) mappedEl.textContent = sectorsData.filter(s => s.folderInfo).length;
+            if (condEl) condEl.textContent = sectorsData.filter(s => s.isConditional).length;
+        }
+
+        function autoMapNewFolder() {
+            if (!checkSyncAuthSession()) { showToast("Vui lòng đăng nhập!", "error"); return; }
+            const folderName = document.getElementById('new-folder-name').value.trim();
+            const folderUrl = document.getElementById('new-folder-url').value.trim();
+            if (!folderName || !folderUrl) return;
+            approvedFolders.push({ keyword: folderName, folderName, url: folderUrl });
+            attachFoldersToSectors();
+            saveDataToStorage();
+            filterSectors();
+            updateSyncStats();
+            showToast(`Đã gắn folder "${folderName}"!`, "success");
+        }
+
+        function resetDefaultData() {
+            localStorage.removeItem('brandname_sectors_v1');
+            localStorage.removeItem('brandname_folders_v1');
+            initApp();
+            showToast("Đã khôi phục dữ liệu gốc!", "success");
+        }
+
+        function changeAdminPasswordPrompt() {
+            if (!checkSyncAuthSession() || !currentSyncUserObj) {
+                showToast("Vui lòng đăng nhập tài khoản quản trị trước.", "error");
+                return;
+            }
+            const newPass = window.prompt("Nhập mật khẩu mới cho tài khoản @" + currentSyncUserObj.username + ":");
+            if (!newPass || !newPass.trim()) return;
+            const users = getSyncUsersList();
+            const target = users.find(u => u.username === currentSyncUserObj.username);
+            if (target) {
+                target.password = newPass.trim();
+                try {
+                    localStorage.setItem("brandname_sync_users_v2", JSON.stringify(users));
+                } catch (e) {}
+                currentSyncUserObj.password = newPass.trim();
+                showToast("Đã cập nhật mật khẩu mới cho tài khoản @" + currentSyncUserObj.username + "!", "success");
+            }
+        }
+
+        function parseCsvRowLine(line) {
+            const cells = [];
+            let current = "";
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === "," && !inQuotes) {
+                    cells.push(current.trim());
+                    current = "";
+                } else {
+                    current += ch;
+                }
+            }
+            cells.push(current.trim());
+            return cells;
+        }
+
+        async function syncFromGoogleSheet() {
+            if (!checkSyncAuthSession()) {
+                showToast("Vui lòng đăng nhập trước khi đồng bộ.", "error");
+                return;
+            }
+            const btn = document.getElementById("btn-sync-google-sheet");
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Đang đồng bộ...</span>`;
+            }
+
+            const sheetId = "1dKLtrD4SSlj3N7MqjMx1Sr-u4ChcLXdRKxzOdg1L-hY";
+            const gid = "751099501";
+            const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+
+            try {
+                const response = await fetch(csvUrl, { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error("Không truy cập được CSV công khai từ Google Sheet.");
+                }
+                const csvText = await response.text();
+                const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                let importedCount = 0;
+
+                lines.slice(1).forEach((line, idx) => {
+                    const cols = parseCsvRowLine(line);
+                    const sectorName = (cols[0] || "").trim();
+                    if (!sectorName) return;
+
+                    const groupName = (cols[1] || "").trim() || "Lĩnh vực khác";
+                    const docsRaw = (cols[2] || "").trim();
+                    const conditionalRaw = normalizeText(cols[3] || "");
+                    const isConditional = ["co", "yes", "true", "1", "co dieu kien"].some(k => conditionalRaw.includes(k));
+
+                    const sheetDocs = docsRaw
+                        ? docsRaw.split(/\s*\|\s*|\s*;\s*/).map(s => s.trim()).filter(Boolean)
+                        : ["Bản khai đăng ký tên định danh (Mẫu số 01 theo Nghị định 91/2020/NĐ-CP)."];
+
+                    const existingIndex = sectorsData.findIndex(s => normalizeText(s.name) === normalizeText(sectorName));
+                    const record = {
+                        id: existingIndex >= 0 ? sectorsData[existingIndex].id : `sheet-${idx}-${normalizeText(sectorName).replace(/\s+/g, "-")}`,
+                        name: sectorName,
+                        group: groupName,
+                        isConditional,
+                        sheetDocs,
+                        conditionalDetails: isConditional ? {
+                            legalBasis: `Ngành nghề kinh doanh có điều kiện thuộc nhóm ${groupName}.`,
+                            requiredPermits: [{
+                                title: `[${sectorName}] Giấy phép / văn bản chứng minh đủ điều kiện kinh doanh`,
+                                desc: "Cung cấp bản sao/giấy tờ hợp lệ theo quy định pháp luật hiện hành."
+                            }]
+                        } : null,
+                        aliases: [normalizeText(sectorName)]
+                    };
+
+                    if (existingIndex >= 0) {
+                        sectorsData[existingIndex] = { ...sectorsData[existingIndex], ...record };
+                    } else {
+                        sectorsData.push(record);
+                    }
+                    importedCount++;
+                });
+
+                if (importedCount > 0) {
+                    attachFoldersToSectors();
+                    saveDataToStorage();
+                    populateGroupDropdown();
+                    populateCategoryPills();
+                    populateGeneratorSectorSelect();
+                    filterSectors();
+                    renderConditionalTab();
+                    updateSyncStats();
+                    showToast(`Đã đồng bộ ${importedCount} lĩnh vực từ Google Sheet!`, "success");
+                } else {
+                    attachFoldersToSectors();
+                    updateSyncStats();
+                    showToast("Sheet không có dòng mới; đã làm mới đối chiếu dữ liệu hiện tại.", "info");
+                }
+            } catch (err) {
+                attachFoldersToSectors();
+                saveDataToStorage();
+                updateSyncStats();
+                showToast("Sheet đang riêng tư hoặc bị chặn CORS — đã giữ nguyên dữ liệu chuẩn tích hợp sẵn.", "info");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-rotate"></i><span>Tải cập nhật từ Google Sheet</span>`;
+                }
+            }
+        }
+
+        function applyOwnerDownloadVisibility() {
+            const btn = document.getElementById("owner-download-index-btn");
+            if (!btn) return;
+            try {
+                const fullHref = String(window.location.href || "");
+                const isAdminAuthed = checkSyncAuthSession();
+                const hasDevParam = /[?&](dev|owner)=1\b/i.test(fullHref) || /%3F(dev|owner)%3D1/i.test(fullHref);
+                const hasStorageFlag = sessionStorage.getItem("brandname_owner_download_enabled") === "1";
+
+                if (hasDevParam) {
+                    sessionStorage.setItem("brandname_owner_download_enabled", "1");
+                }
+
+                // Mặc định ẩn với mọi người; chỉ hiển thị khi đã đăng nhập admin hoặc bật cờ dev/owner
+                const shouldShow = Boolean(isAdminAuthed || hasDevParam || hasStorageFlag);
+                btn.classList.toggle("hidden", !shouldShow);
+            } catch (e) {
+                btn.classList.add("hidden");
+            }
+        }
+
+        let secretKeyBuffer = "";
+        window.addEventListener("keydown", function (e) {
+            if (e.ctrlKey && e.altKey && e.shiftKey && (e.key === "E" || e.key === "e")) {
+                try {
+                    const current = sessionStorage.getItem("brandname_owner_download_enabled") === "1";
+                    const nextState = !current;
+                    sessionStorage.setItem("brandname_owner_download_enabled", nextState ? "1" : "0");
+                    applyOwnerDownloadVisibility();
+                    showToast(nextState ? "Đã bật nút Tải index.html cho phiên này." : "Đã ẩn nút Tải index.html.", "info");
+                } catch (err) {}
+                return;
+            }
+
+            if (e.key && e.key.length === 1) {
+                secretKeyBuffer = (secretKeyBuffer + e.key.toLowerCase()).slice(-8);
+                if (secretKeyBuffer.endsWith("devmode")) {
+                    secretKeyBuffer = "";
+                    try {
+                        sessionStorage.setItem("brandname_owner_download_enabled", "1");
+                        applyOwnerDownloadVisibility();
+                        showToast("Đã mở nút Tải index.html cho riêng bro!", "success");
+                    } catch (err) {}
+                }
+            }
+        });
+
+        function initApp() {
+            try {
+                const savedSectors = localStorage.getItem('brandname_sectors_v1');
+                const savedFolders = localStorage.getItem('brandname_folders_v1');
+                sectorsData = savedSectors ? JSON.parse(savedSectors) : JSON.parse(JSON.stringify(DEFAULT_SECTORS_DATA));
+                approvedFolders = savedFolders ? JSON.parse(savedFolders) : JSON.parse(JSON.stringify(INITIAL_APPROVED_FOLDERS));
+            } catch (e) {
+                sectorsData = JSON.parse(JSON.stringify(DEFAULT_SECTORS_DATA));
+                approvedFolders = JSON.parse(JSON.stringify(INITIAL_APPROVED_FOLDERS));
+            }
+
+            attachFoldersToSectors();
+            populateGroupDropdown();
+            populateCategoryPills();
+            populateGeneratorSectorSelect();
+            filterSectors();
+            renderConditionalTab();
+            renderSyncAuthUI();
+            updateSyncStats();
+            applyOwnerDownloadVisibility();
+        }
+
+        if (document.readyState === "loading") {
+            window.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
+    </script>
+
+</div></div></footer></body></html>
