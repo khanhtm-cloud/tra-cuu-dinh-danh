@@ -1,820 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwODg5OTA4NTk2MDYyNTQ0ODQ5NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzY1MDE5MzI4MDNiODQ0NWZfaW5kZXguaHRtbC0yNzgifSwiZXhwIjoxNzk2MDYwNDI0LCJpYXQiOjE3OTYwNTY4MjQsImFsZyI6IlJTMjU2In0.Xn5KuO0pLlEwsqoI6PDDPZT4V2ZB3nPbQn9Bz4vc9vrJFdj4aTCzwKfBWYjKoGEK2zb9yFsvY0Lws52C4FfbzqCi6RHFN_7wyRSMw1g6n_Yvq19X3G-OcnmfKHPt_K9cDaB9_U_rQfhTMl5MIZGnmPEuw5aLJIFlwfsyGedhjpfrFhceX2JW6lcMUy2NkOvsz_39LwrViy0980YR5Z397BRAirBxzZhvwCuueAft4qvcB2bh-ETCvYG_Ca6jOx3AgHEbu0AFdc_PHXdS9xvaHJ4_XWAKGV7NXyOcCBZUtPrbR2VOphsLKseKnL1RqNkNA6BUXArx5MqAJ885wClYSQ","c_6501932803b8445f_index.html-278")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="vi"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tra Cứu Hồ Sơ Đăng Ký Định Danh (Brandname) - Chuẩn 2026</title>
@@ -822,6 +7,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         .glass-card {
@@ -838,7 +24,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
         .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
     </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-5{bottom:1.25rem}.left-3\.5{left:0.875rem}.right-0{right:0px}.right-2\.5{right:0.625rem}.right-5{right:1.25rem}.top-0{top:0px}.top-1\/2{top:50%}.top-24{top:6rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-4{margin-bottom:1rem}.ml-0\.5{margin-left:0.125rem}.ml-auto{margin-left:auto}.mr-0\.5{margin-right:0.125rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-12{margin-top:3rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-\[460px\]{height:460px}.h-full{height:100%}.h-5{height:1.25rem}.max-h-\[420px\]{max-height:420px}.max-h-\[760px\]{max-height:760px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-6{width:1.5rem}.w-60{width:15rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.w-5{width:1.25rem}.min-w-0{min-width:0px}.min-w-\[44px\]{min-width:44px}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/60{border-color:rgb(253 230 138 / 0.6)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-blue-100{--tw-border-opacity:1;border-color:rgb(219 234 254 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-200\/70{border-color:rgb(191 219 254 / 0.7)}.border-blue-400\/30{border-color:rgb(96 165 250 / 0.3)}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200\/70{border-color:rgb(199 210 254 / 0.7)}.border-indigo-200\/80{border-color:rgb(199 210 254 / 0.8)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.border-emerald-200\/80{border-color:rgb(167 243 208 / 0.8)}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-l-blue-600{--tw-border-opacity:1;border-left-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.border-l-transparent{border-left-color:transparent}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/80{background-color:rgb(239 246 255 / 0.8)}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-slate-50\/50{background-color:rgb(248 250 252 / 0.5)}.bg-emerald-900{--tw-bg-opacity:1;background-color:rgb(6 78 59 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-blue-50{--tw-gradient-from:#eff6ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(239 246 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-blue-950{--tw-gradient-to:rgb(23 37 84 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #172554 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-50{--tw-gradient-to:#eef2ff var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-3{padding-bottom:0.75rem}.pb-3\.5{padding-bottom:0.875rem}.pb-4{padding-bottom:1rem}.pb-5{padding-bottom:1.25rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-800\/80{color:rgb(55 48 163 / 0.8)}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900\/90{color:rgb(120 53 15 / 0.9)}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-400\/30{--tw-shadow-color:rgb(96 165 250 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/20{--tw-shadow-color:rgb(37 99 235 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-blue-500:hover{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50\/40:hover{background-color:rgb(239 246 255 / 0.4)}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:text-amber-950:hover{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.hover\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.hover\:text-blue-800:hover{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(245 158 11 / var(--tw-ring-opacity, 1))}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-4{grid-column:span 4 / span 4}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:col-span-6{grid-column:span 6 / span 6}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:w-auto{width:auto}.sm\:flex-1{flex:1 1 0%}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:items-center{align-items:center}.sm\:gap-4{gap:1rem}.sm\:space-x-6 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1.5rem * var(--tw-space-x-reverse));margin-left:calc(1.5rem * calc(1 - var(--tw-space-x-reverse)))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-5{grid-column:span 5 / span 5}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-5{bottom:1.25rem}.left-3\.5{left:0.875rem}.right-0{right:0px}.right-2\.5{right:0.625rem}.right-5{right:1.25rem}.top-0{top:0px}.top-1\/2{top:50%}.top-24{top:6rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-4{margin-bottom:1rem}.ml-0\.5{margin-left:0.125rem}.ml-auto{margin-left:auto}.mr-0\.5{margin-right:0.125rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-12{margin-top:3rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-\[460px\]{height:460px}.h-full{height:100%}.h-5{height:1.25rem}.max-h-\[420px\]{max-height:420px}.max-h-\[760px\]{max-height:760px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-6{width:1.5rem}.w-60{width:15rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.w-5{width:1.25rem}.min-w-0{min-width:0px}.min-w-\[44px\]{min-width:44px}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/60{border-color:rgb(253 230 138 / 0.6)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-blue-100{--tw-border-opacity:1;border-color:rgb(219 234 254 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-blue-200\/70{border-color:rgb(191 219 254 / 0.7)}.border-blue-400\/30{border-color:rgb(96 165 250 / 0.3)}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200\/70{border-color:rgb(199 210 254 / 0.7)}.border-indigo-200\/80{border-color:rgb(199 210 254 / 0.8)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.border-l-blue-600{--tw-border-opacity:1;border-left-color:rgb(37 99 235 / var(--tw-border-opacity, 1))}.border-l-transparent{border-left-color:transparent}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/80{background-color:rgb(239 246 255 / 0.8)}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-slate-50\/50{background-color:rgb(248 250 252 / 0.5)}.bg-emerald-900{--tw-bg-opacity:1;background-color:rgb(6 78 59 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-blue-50{--tw-gradient-from:#eff6ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(239 246 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-blue-950{--tw-gradient-to:rgb(23 37 84 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #172554 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-50{--tw-gradient-to:#eef2ff var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:0.75rem}.pb-3\.5{padding-bottom:0.875rem}.pb-4{padding-bottom:1rem}.pb-5{padding-bottom:1.25rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-800\/80{color:rgb(55 48 163 / 0.8)}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900\/90{color:rgb(120 53 15 / 0.9)}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-400\/30{--tw-shadow-color:rgb(96 165 250 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/20{--tw-shadow-color:rgb(37 99 235 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-blue-500:hover{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50\/40:hover{background-color:rgb(239 246 255 / 0.4)}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:text-amber-950:hover{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.hover\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.hover\:text-blue-800:hover{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(245 158 11 / var(--tw-ring-opacity, 1))}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-4{grid-column:span 4 / span 4}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:col-span-6{grid-column:span 6 / span 6}.sm\:w-auto{width:auto}.sm\:flex-1{flex:1 1 0%}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:items-center{align-items:center}.sm\:gap-4{gap:1rem}.sm\:space-x-6 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1.5rem * var(--tw-space-x-reverse));margin-left:calc(1.5rem * calc(1 - var(--tw-space-x-reverse)))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-5{grid-column:span 5 / span 5}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Header & Quick Access Bar -->
@@ -899,24 +85,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <div class="bg-white border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav class="flex space-x-2 sm:space-x-6 overflow-x-auto no-scrollbar" aria-label="Tabs">
-                <button onclick="switchTab('lookup')" id="tab-lookup" class="tab-btn active-tab whitespace-nowrap py-3.5 px-2 border-b-2 text-sm flex items-center gap-2 transition border-transparent text-slate-500 font-medium">
+                <button onclick="switchTab('lookup')" id="tab-lookup" class="tab-btn active-tab whitespace-nowrap py-3.5 px-2 border-b-2 text-sm flex items-center gap-2 transition border-blue-600 text-blue-600 font-semibold">
                     <i class="fa-solid fa-folder-tree"></i>
                     <span>1. Tra cứu theo Lĩnh vực</span>
                 </button>
-                <button onclick="switchTab('generator')" id="tab-generator" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 text-sm hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition border-transparent text-slate-500 font-medium">
+                <button onclick="switchTab('generator')" id="tab-generator" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>2. Gợi ý bộ hồ sơ chuẩn</span>
                 </button>
-                <button onclick="switchTab('conditional')" id="tab-conditional" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 text-sm hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition border-transparent text-slate-500 font-medium">
+                <button onclick="switchTab('conditional')" id="tab-conditional" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition">
                     <i class="fa-solid fa-file-shield"></i>
                     <span>3. Ngành nghề KD có điều kiện</span>
                 </button>
-                <button onclick="switchTab('gpkd-ocr')" id="tab-gpkd-ocr" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 text-sm hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition border-transparent text-slate-500 font-medium">
+                <button onclick="switchTab('gpkd-ocr')" id="tab-gpkd-ocr" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition hidden">
                     <i class="fa-solid fa-file-invoice"></i>
                     <span>4. Trích xuất GPKD (PDF / Ảnh)</span>
                 </button>
-                <button onclick="switchTab('data-sync')" id="tab-data-sync" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 text-sm hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition ml-auto border-blue-600 text-blue-600 font-semibold">
-                    <i id="sync-tab-lock-icon" class="fa-solid fa-unlock text-emerald-600"></i>
+                <button onclick="switchTab('data-sync')" id="tab-data-sync" class="tab-btn whitespace-nowrap py-3.5 px-2 border-b-2 text-sm hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 transition ml-auto border-transparent text-slate-500 font-medium">
+                    <i id="sync-tab-lock-icon" class="fa-solid fa-lock text-amber-500"></i>
                     <span>Đồng bộ Sheet / Folder</span>
                 </button>
             </nav>
@@ -935,7 +121,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <span class="text-[11px] text-slate-500">Hỗ trợ tra cứu &amp; chuẩn hóa hồ sơ định danh</span>
         </div>
 
-        <!-- Banner Hồ sơ bắt buộc cho tất cả lĩnh vực (Mục 3.3) - Luôn dễ tiếp cận -->
+        <!-- Banner Hồ sơ bắt buộc cho tất cả lĩnh vực (Mục 3.3) -->
         <section class="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
             <div class="bg-gradient-to-r from-blue-50 to-indigo-50 px-5 py-3.5 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 cursor-pointer" onclick="toggleMandatorySection()">
                 <div class="flex items-center gap-2.5">
@@ -954,7 +140,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
 
             <div id="mandatory-content" class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- 3 giấy tờ bắt buộc -->
                 <div class="lg:col-span-5 space-y-3">
                     <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
@@ -979,7 +164,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
                 </div>
 
-                <!-- Hướng dẫn lấy hình ảnh CCCD trên VNeID (Mục 3.3) -->
                 <div class="lg:col-span-7 bg-amber-50/70 rounded-xl border border-amber-200/80 p-4 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-2 text-amber-800 font-bold text-sm mb-2.5">
@@ -1010,22 +194,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </section>
 
         <!-- TAB 1: MODULE TRA CỨU HỒ SƠ THEO LĨNH VỰC (Mục 3) -->
-        <div id="view-lookup" class="space-y-6 animate-fade-in hidden">
-            <!-- Bộ lọc & Tìm kiếm -->
+        <div id="view-lookup" class="space-y-6 animate-fade-in">
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                    <!-- Search input -->
                     <div class="md:col-span-5 relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                         <input type="text" id="search-sector-input" oninput="filterSectors()" placeholder="Tìm lĩnh vực (VD: Bất động sản, Dược, Giáo dục, Bán lẻ...)" class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
                     </div>
 
-                    <!-- Group Filter -->
                     <div class="md:col-span-4">
                         <select id="filter-group-select" onchange="filterSectors()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"><option value="ALL">Tất cả nhóm lĩnh vực (9 nhóm)</option><option value="Y tế, Dược phẩm &amp; Thẩm mỹ">Y tế, Dược phẩm &amp; Thẩm mỹ</option><option value="Thương mại, Bán lẻ &amp; Thực phẩm">Thương mại, Bán lẻ &amp; Thực phẩm</option><option value="Công nghệ thông tin, Viễn thông &amp; Truyền thông">Công nghệ thông tin, Viễn thông &amp; Truyền thông</option><option value="Giáo dục, Đào tạo &amp; Nhân lực">Giáo dục, Đào tạo &amp; Nhân lực</option><option value="Bất động sản &amp; Xây dựng">Bất động sản &amp; Xây dựng</option><option value="Ô tô, Xe máy, Vận tải &amp; Logistics">Ô tô, Xe máy, Vận tải &amp; Logistics</option><option value="Tài chính, Bảo hiểm &amp; Tư vấn chuyên môn">Tài chính, Bảo hiểm &amp; Tư vấn chuyên môn</option><option value="Du lịch, Lưu trú &amp; Giải trí">Du lịch, Lưu trú &amp; Giải trí</option><option value="An ninh, Bảo vệ &amp; Kỹ thuật">An ninh, Bảo vệ &amp; Kỹ thuật</option></select>
                     </div>
 
-                    <!-- Status Filter -->
                     <div class="md:col-span-3">
                         <select id="filter-status-select" onchange="filterSectors()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
                             <option value="ALL">Tất cả trạng thái</option>
@@ -1036,7 +216,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
                 </div>
 
-                <!-- Quick Category Pills -->
                 <div id="category-pills" class="flex flex-wrap items-center gap-2 pt-1">
                     <button type="button" onclick="selectGroupPill('ALL')" class="px-3 py-1 rounded-full text-xs font-medium transition border bg-blue-600 text-white border-blue-600 shadow-2xs">
                         Tất cả
@@ -1080,9 +259,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 </div>
             </div>
 
-            <!-- Grid Layout: Danh sách lĩnh vực (Trái) & Chi tiết hồ sơ (Phải) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Left Column: Sector List -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[760px]">
                     <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Danh sách lĩnh vực (<span id="sector-count">25</span>)</span>
@@ -1391,7 +568,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 </div>
                 </div>
 
-                <!-- Right Column: Detailed Dossier View -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 sticky top-24" id="sector-detail-panel">
                 <div class="space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
@@ -1476,9 +652,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
 
         <!-- TAB 2: MODULE GỢI Ý HỒ SƠ CHUẨN (Mục 6) -->
-        <div id="view-generator" class="space-y-6 animate-fade-in hidden">
+        <div id="view-generator" class="hidden space-y-6 animate-fade-in">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Input Form -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
                     <div class="border-b border-slate-100 pb-4">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-2">
@@ -1490,7 +665,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
 
                     <form id="dossier-generator-form" onsubmit="generateStandardDossier(event)" class="space-y-4">
-                        <!-- Mã số thuế -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="input-mst" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -1504,23 +678,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <div class="flex gap-2">
                             <div class="relative flex-1">
                                 <input type="text" id="input-mst" required="" oninput="handleMSTInput(this.value)" onpaste="handleMSTPaste(event)" onchange="handleMSTInput(this.value)" onkeyup="handleMSTInput(this.value)" placeholder="VD: 0312345678, 052091000270 (CCCD 12 số) hoặc -001" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
-                                <span id="mst-badge" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 hidden">Công ty / MST 10 số</span>
+                                <span id="mst-badge" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">
+                                    Đã nhận diện
+                                </span>
                             </div>
                             <button type="button" id="btn-lookup-mst" onclick="lookupCompanyByMST(false, true)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer">
                                 <i id="mst-lookup-icon" class="fa-solid fa-magnifying-glass"></i>
                                 <span>Tra cứu</span>
                             </button>
                         </div>
-                        <p id="mst-hint" class="text-[11px] text-slate-400 mt-1">Nhập đủ 10 số (công ty), 12 số (HKD có MST là CCCD người đại diện) hoặc 13 số (HKD có MST là MST cũ) để tự động lấy thông tin.</p>
+                        <p id="mst-hint" class="text-[11px] text-slate-400 mt-1">Nhập đủ 10 số (DN/HKD), 12 số (CCCD người đại diện HKD) hoặc 13 số (Chi nhánh) để tự động lấy thông tin.</p>
                         </div>
 
-                        <!-- Loại hình doanh nghiệp (Tự gợi ý theo MST, cho phép chọn lại - Mục 3.4 & 6) -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="input-entity-type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Loại hình doanh nghiệp
                                 </label>
-                                <span id="auto-detected-label" class="text-[11px] font-medium text-blue-600 hidden">
+                                <span id="auto-detected-label" class="hidden text-[11px] font-medium text-blue-600">
                                     <i class="fa-solid fa-sparkles mr-0.5"></i> Tự động gợi ý theo MST
                                 </span>
                             </div>
@@ -1537,21 +712,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             </p>
                         </div>
 
-                        <!-- Tên công ty -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="input-company-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Tên công ty / Đơn vị đăng ký <span class="text-rose-500">*</span>
                                 </label>
-                                <span id="company-auto-badge" class="text-[11px] font-medium text-emerald-600 hidden">
+                                <span id="company-auto-badge" class="hidden text-[11px] font-medium text-emerald-600">
                                     <i class="fa-solid fa-check-circle mr-0.5"></i> Tự động điền từ MST
                                 </span>
                             </div>
                             <input type="text" id="input-company-name" required="" oninput="autoGuessFromCompanyName(this.value)" placeholder="VD: CÔNG TY TNHH CÔNG NGHỆ VÀ GIẢI PHÁP ABC" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
-                            <p id="company-address-preview" class="text-[11px] text-slate-500 mt-1 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70 hidden"></p>
+                            <p id="company-address-preview" class="hidden text-[11px] text-slate-500 mt-1 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70"></p>
                         </div>
 
-                        <!-- Lĩnh vực kinh doanh -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="input-sector" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -1562,7 +735,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 </span>
                             </div>
                             <select id="input-sector" required="" onchange="document.getElementById('sector-manual-hint').classList.add('hidden')" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"><option value="">-- Chọn lĩnh vực kinh doanh --</option><optgroup label="Y tế, Dược phẩm &amp; Thẩm mỹ"><option value="y-te">Y tế [KD có điều kiện]</option><option value="benh-vien-phong-kham">Bệnh viện, phòng khám [KD có điều kiện]</option><option value="duoc">Dược [KD có điều kiện]</option><option value="my-pham-ve-sinh">Bán buôn mỹ phẩm, chế phẩm vệ sinh [KD có điều kiện]</option><option value="cat-toc-lam-dau-goi-dau">Cắt tóc, làm đầu, gội đầu</option><option value="tham-my-spa">Dịch vụ thẩm mỹ, chăm sóc da (Spa) [KD có điều kiện]</option></optgroup><optgroup label="Thương mại, Bán lẻ &amp; Thực phẩm"><option value="ban-le">Bán lẻ</option><option value="ban-le-trang-suc">Bán lẻ trang sức</option><option value="ban-buon-thuc-pham">Bán buôn thực phẩm [KD có điều kiện]</option><option value="dich-vu-an-uong-nha-hang">Dịch vụ ăn uống, nhà hàng, quán cà phê [KD có điều kiện]</option><option value="thuong-mai-dien-tu">Thương mại điện tử [KD có điều kiện]</option></optgroup><optgroup label="Công nghệ thông tin, Viễn thông &amp; Truyền thông"><option value="lap-trinh-cntt">Lập trình máy vi tính, xuất bản phần mềm</option><option value="quang-cao">Quảng cáo</option><option value="dich-vu-vien-thong-mang-xh">Dịch vụ viễn thông, mạng xã hội, trang tin điện tử tổng hợp [KD có điều kiện]</option></optgroup><optgroup label="Giáo dục, Đào tạo &amp; Nhân lực"><option value="giao-duc">Giáo dục [KD có điều kiện]</option><option value="tu-van-du-hoc-xuat-khau-lao-dong">Dịch vụ tư vấn du học, đưa người lao động đi làm việc ở nước ngoài [KD có điều kiện]</option></optgroup><optgroup label="Bất động sản &amp; Xây dựng"><option value="bat-dong-san">Bất động sản [KD có điều kiện]</option><option value="xay-dung-thiet-ke">Xây dựng, thiết kế, kiến trúc [KD có điều kiện]</option></optgroup><optgroup label="Ô tô, Xe máy, Vận tải &amp; Logistics"><option value="ban-o-to-xe-may">Bán ô tô, xe máy</option><option value="bao-duong-sua-chua-o-to">Bảo dưỡng, sửa chữa ô tô [KD có điều kiện]</option><option value="kinh-doanh-van-tai-logistics">Kinh doanh vận tải bằng xe ô tô, logistics, chuyển phát [KD có điều kiện]</option></optgroup><optgroup label="Tài chính, Bảo hiểm &amp; Tư vấn chuyên môn"><option value="tai-chinh-ngan-hang-chung-khoan">Tài chính, ngân hàng, chứng khoán, bảo hiểm [KD có điều kiện]</option><option value="tu-van-luat-ke-toan-kiem-toan">Dịch vụ pháp lý (Luật), kế toán, kiểm toán, thẩm định giá [KD có điều kiện]</option></optgroup><optgroup label="Du lịch, Lưu trú &amp; Giải trí"><option value="du-lich-lu-hanh-khach-san">Kinh doanh dịch vụ lữ hành, du lịch, lưu trú (Khách sạn) [KD có điều kiện]</option></optgroup><optgroup label="An ninh, Bảo vệ &amp; Kỹ thuật"><option value="dich-vu-bao-ve-pccc">Dịch vụ bảo vệ, kinh doanh thiết bị PCCC [KD có điều kiện]</option></optgroup></select>
-                            <div id="sector-manual-hint" class="mt-1.5 p-2.5 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] text-amber-800 flex items-start justify-between gap-2 hidden">
+                            <div id="sector-manual-hint" class="hidden mt-1.5 p-2.5 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] text-amber-800 flex items-start justify-between gap-2">
                                 <span>
                                     <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
                                     Tên công ty đặt theo tên riêng (không chứa từ khóa ngành nghề) và API thuế không trả về mã ngành. Vui lòng chọn lĩnh vực hoặc xem ngành nghề chính tại:
@@ -1585,7 +758,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </form>
                 </div>
 
-                <!-- Output Generated Dossier -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6" id="generator-output-panel">
                     <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
                         <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4">
@@ -1601,7 +773,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
 
         <!-- TAB 3: NGÀNH NGHỀ KINH DOANH CÓ ĐIỀU KIỆN (Mục 5) -->
-        <div id="view-conditional" class="space-y-6 animate-fade-in hidden">
+        <div id="view-conditional" class="hidden space-y-6 animate-fade-in">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                     <div>
@@ -1617,13 +789,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </a>
                 </div>
 
-                <!-- Search Conditional -->
                 <div class="my-4 relative max-w-lg">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                     <input type="text" id="search-conditional-input" oninput="renderConditionalTab()" placeholder="Tìm ngành kinh doanh có điều kiện hoặc loại giấy phép con..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
                 </div>
 
-                <!-- Cards Grid -->
                 <div id="conditional-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 flex flex-col justify-between gap-3 hover:border-amber-300 transition">
                     <div class="space-y-2.5">
@@ -2326,9 +1496,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
 
         <!-- TAB 4: MODULE TRÍCH XUẤT THÔNG TIN GPKD TỪ PDF / HÌNH ẢNH -->
-        <div id="view-gpkd-ocr" class="space-y-6 animate-fade-in hidden">
+        <div id="view-gpkd-ocr" class="hidden space-y-6 animate-fade-in">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Cột trái: Khu vực Upload & Xem trước file GPKD -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
                     <div class="border-b border-slate-100 pb-3.5">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2">
@@ -2336,10 +1505,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <span>Đọc &amp; Bóc tách GPKD thông minh</span>
                         </div>
                         <h2 class="text-lg font-bold text-slate-900">Tải lên file GPKD (PDF / Hình ảnh)</h2>
-                        <p class="text-xs text-slate-500 mt-1">Hỗ trợ file PDF, JPG, PNG, WEBP. Hệ thống tự động đọc nội dung và tách sẵn các trường thông tin để bạn copy nhanh.</p>
+                        <p class="text-xs text-slate-500 mt-1">Hỗ trợ file PDF, JPG, PNG, WEBP. Tự động đọc nội dung (cả trên GitHub Pages &amp; Preview) và tách sẵn các trường thông tin để copy nhanh.</p>
                     </div>
 
-                    <!-- Dropzone -->
                     <div id="gpkd-dropzone" onclick="document.getElementById('gpkd-file-input').click()" ondragover="handleGpkdDragOver(event)" ondragleave="handleGpkdDragLeave(event)" ondrop="handleGpkdDrop(event)" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50/60 hover:bg-blue-50/40 space-y-2">
                         <input type="file" id="gpkd-file-input" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" onchange="handleGpkdFileSelect(event)" class="hidden">
                         <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mx-auto">
@@ -2349,14 +1517,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <div class="text-xs text-slate-500">Định dạng hỗ trợ: <strong>PDF, JPG, PNG, WEBP</strong> (tối đa 15MB)</div>
                     </div>
 
-                    <!-- Thông tin file đang chọn -->
-                    <div id="gpkd-file-preview-box" class="space-y-3 hidden">
+                    <div id="gpkd-file-preview-box" class="hidden space-y-3">
                         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <div id="gpkd-file-icon" class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-file-pdf"></i></div>
+                                <div id="gpkd-file-icon" class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center text-sm shrink-0">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </div>
                                 <div class="min-w-0">
-                                    <div id="gpkd-file-name" class="text-xs font-bold text-slate-900 truncate">giay_phep_kd_bright_day.pdf</div>
-                                    <div id="gpkd-file-meta" class="text-[11px] text-slate-500">application/pdf • 516 KB</div>
+                                    <div id="gpkd-file-name" class="text-xs font-bold text-slate-900 truncate">-</div>
+                                    <div id="gpkd-file-meta" class="text-[11px] text-slate-500">-</div>
                                 </div>
                             </div>
                             <button type="button" onclick="resetGpkdOcr()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition shrink-0">
@@ -2365,8 +1534,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         </div>
 
                         <div id="gpkd-visual-preview" class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 flex flex-col">
-                            <!-- Toolbar zoom & chuyển trang cho PDF / Ảnh -->
-                            <div id="gpkd-preview-toolbar" class="items-center justify-between gap-2 px-3 py-2 bg-slate-800 text-white text-[11px] shrink-0 flex hidden">
+                            <div id="gpkd-preview-toolbar" class="hidden items-center justify-between gap-2 px-3 py-2 bg-slate-800 text-white text-[11px] shrink-0">
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="adjustGpkdZoom(-0.2)" title="Thu nhỏ" class="w-6 h-6 rounded bg-slate-700 hover:bg-slate-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-minus text-[10px]"></i>
@@ -2379,7 +1547,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                         100%
                                     </button>
                                 </div>
-                                <div id="gpkd-pdf-page-controls" class="items-center gap-1.5 flex hidden">
+                                <div id="gpkd-pdf-page-controls" class="hidden items-center gap-1.5">
                                     <button type="button" onclick="changeGpkdPdfPage(-1)" class="px-2 h-6 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-semibold transition">
                                         ‹ Trước
                                     </button>
@@ -2399,9 +1567,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
                 </div>
 
-                <!-- Cột phải: Kết quả Text bóc tách & Copy nhanh -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-                    <!-- Trạng thái mặc định chưa có file -->
                     <div id="gpkd-empty-state" class="py-14 px-4 text-center space-y-3">
                         <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mx-auto">
                             <i class="fa-solid fa-file-lines"></i>
@@ -2412,17 +1578,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         </p>
                     </div>
 
-                    <!-- Trạng thái đang đọc -->
-                    <div id="gpkd-loading-state" class="py-14 px-4 text-center space-y-3 hidden">
+                    <div id="gpkd-loading-state" class="hidden py-14 px-4 text-center space-y-3">
                         <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mx-auto">
                             <i class="fa-solid fa-spinner fa-spin"></i>
                         </div>
                         <h3 class="text-base font-bold text-slate-900">Đang đọc &amp; nhận diện nội dung GPKD...</h3>
-                        <p class="text-xs text-slate-500 max-w-md mx-auto">Hệ thống đang bóc tách Tên đơn vị, Mã số thuế, Địa chỉ, Người đại diện pháp luật và toàn văn GPKD. Vui lòng đợi trong giây lát.</p>
+                        <p id="gpkd-loading-status" class="text-xs text-slate-500 max-w-md mx-auto">Hệ thống đang bóc tách Tên đơn vị, Mã số thuế, Địa chỉ, Người đại diện pháp luật và toàn văn GPKD. Vui lòng đợi trong giây lát.</p>
                     </div>
 
-                    <!-- Kết quả đã trích xuất -->
-                    <div id="gpkd-result-state" class="space-y-5 animate-fade-in hidden">
+                    <div id="gpkd-result-state" class="hidden space-y-5 animate-fade-in">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                             <div>
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-1">
@@ -2442,342 +1606,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             </div>
                         </div>
 
-                        <!-- Các trường thông tin chính bóc tách sẵn (mỗi trường có nút Copy riêng) -->
                         <div class="space-y-2.5">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Các trường thông tin chính (Bấm Copy từng mục)</h4>
-                            <div id="gpkd-structured-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tên doanh nghiệp / Hộ kinh doanh</div>
-                            <div id="gpkd-field-val-companyName" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">CÔNG TY TNHH BRIGHT DAY DENTAL CLINIC</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-companyName').textContent, 'Tên doanh nghiệp / Hộ kinh doanh')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tên viết tắt</div>
-                            <div id="gpkd-field-val-shortName" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">BRIGHT DAY DENTAL CLINIC CO., LTD</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-shortName').textContent, 'Tên viết tắt')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tên tiếng Anh / Tên nước ngoài</div>
-                            <div id="gpkd-field-val-englishName" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">BRIGHT DAY DENTAL CLINIC COMPANY LIMITED</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-englishName').textContent, 'Tên tiếng Anh / Tên nước ngoài')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Mã số thuế / Mã số ĐK</div>
-                            <div id="gpkd-field-val-taxCode" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">1402206775</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-taxCode').textContent, 'Mã số thuế / Mã số ĐK')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Loại hình pháp lý</div>
-                            <div id="gpkd-field-val-entityType" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">CÔNG TY TRÁCH NHIỆM HỮU HẠN MỘT THÀNH VIÊN</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-entityType').textContent, 'Loại hình pháp lý')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Đăng ký lần đầu</div>
-                            <div id="gpkd-field-val-firstRegistrationInfo" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">Đăng ký lần đầu ngày 14 tháng 05 năm 2024</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-firstRegistrationInfo').textContent, 'Đăng ký lần đầu')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Đăng ký thay đổi hiện tại</div>
-                            <div id="gpkd-field-val-currentChangeInfo" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Người đại diện pháp luật</div>
-                            <div id="gpkd-field-val-representativeName" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">NGUYỄN CAO NHẬT HUY</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeName').textContent, 'Người đại diện pháp luật')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Chức danh NĐDPL</div>
-                            <div id="gpkd-field-val-representativeTitle" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">Giám đốc</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeTitle').textContent, 'Chức danh NĐDPL')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Giới tính NĐDPL</div>
-                            <div id="gpkd-field-val-representativeGender" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">Nam</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeGender').textContent, 'Giới tính NĐDPL')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ngày sinh NĐDPL</div>
-                            <div id="gpkd-field-val-representativeDob" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">30/04/2005</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeDob').textContent, 'Ngày sinh NĐDPL')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quốc tịch NĐDPL</div>
-                            <div id="gpkd-field-val-representativeNationality" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">Việt Nam</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeNationality').textContent, 'Quốc tịch NĐDPL')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Số CCCD / Định danh NĐDPL</div>
-                            <div id="gpkd-field-val-representativeIdNumber" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">079205008648</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeIdNumber').textContent, 'Số CCCD / Định danh NĐDPL')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ngày cấp CCCD NĐDPL</div>
-                            <div id="gpkd-field-val-representativeIdIssueDate" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nơi cấp CCCD NĐDPL</div>
-                            <div id="gpkd-field-val-representativeIdIssuePlace" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                
-                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Địa chỉ thường trú NĐDPL</div>
-                            <div id="gpkd-field-val-representativePermanentAddress" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                
-                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Địa chỉ liên lạc NĐDPL</div>
-                            <div id="gpkd-field-val-representativeContactAddress" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">50 Đinh Bộ Lĩnh, Phường Mỹ Thọ, Tỉnh Đồng Tháp, Việt Nam</div>
-                            
-                    <div class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
-                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                        <span>Địa chỉ theo địa giới hành chính mới (đã sáp nhập).</span>
-                    </div>
-                
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-representativeContactAddress').textContent, 'Địa chỉ liên lạc NĐDPL')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vốn điều lệ / Vốn kinh doanh</div>
-                            <div id="gpkd-field-val-charterCapital" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">1.000.000.000 đồng</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-charterCapital').textContent, 'Vốn điều lệ / Vốn kinh doanh')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Điện thoại liên hệ</div>
-                            <div id="gpkd-field-val-phone" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">02733850186</div>
-                            
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-phone').textContent, 'Điện thoại liên hệ')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Địa chỉ trụ sở chính</div>
-                            <div id="gpkd-field-val-headOfficeAddress" class="text-xs font-semibold text-slate-900 mt-0.5 break-words">50 Đinh Bộ Lĩnh, Phường Mỹ Thọ, Tỉnh Đồng Tháp, Việt Nam</div>
-                            
-                    <div class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
-                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                        <span>Địa chỉ theo địa giới hành chính mới (đã sáp nhập).</span>
-                    </div>
-                
-                        </div>
-                        
-                            <div class="flex flex-col items-end gap-1.5 shrink-0">
-                                <button type="button" onclick="copyTextValue(document.getElementById('gpkd-field-val-headOfficeAddress').textContent, 'Địa chỉ trụ sở chính')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 text-[11px] font-semibold transition flex items-center gap-1">
-                                    <i class="fa-regular fa-copy"></i> Copy
-                                </button>
-                                
-                            </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</div>
-                            <div id="gpkd-field-val-email" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                
-                    <div class=" p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Website</div>
-                            <div id="gpkd-field-val-website" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                
-                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ngành nghề kinh doanh chính</div>
-                            <div id="gpkd-field-val-mainBusinessLine" class="text-xs font-semibold text-slate-900 mt-0.5 break-words"><span class="text-slate-400 font-normal italic">Không có trên GPKD</span></div>
-                            
-                        </div>
-                        
-                    </div>
-                </div>
+                            <div id="gpkd-structured-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                         </div>
 
-                        <!-- Công cụ Convert địa chỉ cũ (chưa sáp nhập) sang địa chỉ mới (đã sáp nhập) -->
                         <div id="gpkd-address-converter-box" class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
@@ -2787,15 +1620,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                     </h4>
                                     <p class="text-[11px] text-indigo-800/80 mt-0.5">Chọn nhanh địa chỉ từ GPKD hoặc nhập/chỉnh sửa địa chỉ cần chuyển đổi sang địa giới hành chính mới.</p>
                                 </div>
-                                <div class="flex flex-wrap gap-1.5 shrink-0" id="gpkd-quick-pick-address-btns">
-                        <button type="button" onclick="pickAddressIntoConverter('headOfficeAddress', false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold transition">
-                            Lấy: Trụ sở chính
-                        </button>
-                    
-                        <button type="button" onclick="pickAddressIntoConverter('representativeContactAddress', false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold transition">
-                            Lấy: Liên lạc NĐDPL
-                        </button>
-                    </div>
+                                <div class="flex flex-wrap gap-1.5 shrink-0" id="gpkd-quick-pick-address-btns"></div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
@@ -2804,7 +1629,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                         Địa chỉ nguồn (trên GPKD / nhập tay)
                                     </label>
                                     <input type="text" id="gpkd-convert-source-input" oninput="updateGpkdAddressConverterStatus()" placeholder="VD: Số 12, Phường 14, Quận 10, TP.HCM" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                    <div id="gpkd-converter-source-status" class="text-[11px] text-slate-500"><span class="text-amber-800 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Cần đối chiếu &amp; chuyển đổi sang địa giới hành chính mới nếu chưa cập nhật sáp nhập.</span></div>
+                                    <div id="gpkd-converter-source-status" class="text-[11px] text-slate-500"></div>
                                 </div>
 
                                 <div class="sm:col-span-6 space-y-1">
@@ -2823,7 +1648,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                             <span>Convert</span>
                                         </button>
                                     </div>
-                                    <div id="gpkd-converter-target-status" class="text-[11px] text-slate-500"><span class="text-amber-700 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i>Hãy kiểm tra lại tên phường/xã và tỉnh/thành mới.</span></div>
+                                    <div id="gpkd-converter-target-status" class="text-[11px] text-slate-500"></div>
                                 </div>
                             </div>
 
@@ -2833,7 +1658,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             </div>
                         </div>
 
-                        <!-- Toàn bộ văn bản bóc tách từ GPKD -->
                         <div class="space-y-2">
                             <div class="flex items-center justify-between">
                                 <label for="gpkd-raw-text-output" class="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -2850,10 +1674,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
         </div>
 
-        <!-- TAB 5: ĐỒNG BỘ GOOGLE SHEET & TỰ ĐỘNG GÁN FOLDER MỚI (Mục 2 & Tiêu chí nghiệm thu 3) -->
-        <div id="view-data-sync" class="space-y-6 animate-fade-in">
-            <!-- Cổng đăng nhập bắt buộc khi chưa xác thực -->
-            <div id="sync-auth-gate" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-md mx-auto space-y-5 hidden">
+        <!-- TAB 5: ĐỒNG BỘ GOOGLE SHEET & TỰ ĐỘNG GÁN FOLDER MỚI -->
+        <div id="view-data-sync" class="space-y-6 animate-fade-in hidden">
+            <div id="sync-auth-gate" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-md mx-auto space-y-5">
                 <div class="text-center space-y-2">
                     <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mx-auto">
                         <i class="fa-solid fa-lock"></i>
@@ -2878,8 +1701,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 </form>
             </div>
 
-            <!-- Khu vực thao tác khi đã đăng nhập thành công -->
-            <div id="sync-protected-content" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+            <div id="sync-protected-content" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6 hidden">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                     <div class="space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
@@ -2917,7 +1739,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
                 </div>
 
-                <!-- Khung đổi mật khẩu tài khoản hiện tại -->
                 <div id="sync-change-pass-box" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200">
                     <form onsubmit="handleUpdateSyncAdminPass(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div class="sm:col-span-5">
@@ -2935,7 +1756,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </form>
                 </div>
 
-                <!-- Sub-tabs điều hướng bên trong khu vực quản trị -->
                 <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
                     <button type="button" id="admin-subtab-sync" onclick="switchAdminSubTab('sync')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-2xs transition flex items-center gap-1.5">
                         <i class="fa-solid fa-folder-plus"></i>
@@ -2947,9 +1767,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </button>
                 </div>
 
-                <!-- SUB-TAB 1: Đồng bộ Sheet & Gán Folder -->
                 <div id="admin-subview-sync" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Gán link folder mới tự động khớp lĩnh vực -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -2972,7 +1790,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         </button>
                     </div>
 
-                    <!-- Đồng bộ trực tiếp từ Google Sheet CSV / Dữ liệu mới -->
                     <div id="box-sync-sheet" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -3007,16 +1824,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
                 </div>
 
-                <!-- SUB-TAB 2: Quản lý Tài khoản & Phân quyền -->
                 <div id="admin-subview-users" class="hidden space-y-6">
-                    <!-- Cảnh báo nếu không có quyền quản lý user -->
                     <div id="users-no-permission-banner" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2.5">
                         <i class="fa-solid fa-shield-exclamation text-amber-600 text-base"></i>
                         <span>Tài khoản của bạn không thuộc nhóm <strong>Quản trị viên (Toàn quyền)</strong> nên chỉ hiển thị thông tin tài khoản cá nhân của bạn. Danh sách các tài khoản khác được ẩn để đảm bảo bảo mật.</span>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        <!-- Form tạo tài khoản mới -->
                         <div id="create-user-panel" class="lg:col-span-5 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3.5">
                             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                                 <i class="fa-solid fa-user-plus text-blue-600"></i>
@@ -3053,14 +1867,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             </form>
                         </div>
 
-                        <!-- Danh sách tài khoản đang hoạt động -->
                         <div id="users-list-panel" class="lg:col-span-7 bg-white rounded-xl border border-slate-200 overflow-hidden">
                             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                                 <span id="sync-users-list-title" class="text-xs font-bold uppercase tracking-wider text-slate-700">Danh sách Tài khoản (<span id="sync-users-count">0</span>)</span>
                                 <span id="sync-users-list-subtitle" class="text-[11px] text-slate-400">Quản lý phân quyền &amp; Reset mật khẩu</span>
                             </div>
 
-                            <!-- Khung Reset Mật khẩu nhanh cho tài khoản được chọn -->
                             <div id="reset-user-pass-modal" class="hidden p-3.5 bg-amber-50 border-b border-amber-200">
                                 <form onsubmit="confirmResetUserPassword(event)" class="flex flex-col sm:flex-row items-end gap-2.5">
                                     <input type="hidden" id="reset-target-username">
@@ -3077,7 +1889,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 </form>
                             </div>
 
-                            <!-- Khung Xác nhận Xóa tài khoản -->
                             <div id="delete-user-confirm-box" class="hidden p-3.5 bg-rose-50 border-b border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div class="text-xs text-rose-900">
                                     <i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i>
@@ -3089,9 +1900,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 </div>
                             </div>
 
-                            <div id="sync-users-list" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto custom-scrollbar">
-                                <!-- Rendered by JS -->
-                            </div>
+                            <div id="sync-users-list" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto custom-scrollbar"></div>
                         </div>
                     </div>
                 </div>
@@ -3100,10 +1909,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     </main>
 
-    <!-- Toast Notification Container (Thay thế alert()) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"><div class="pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs leading-relaxed animate-fade-in bg-emerald-900 text-white border-emerald-700" style="opacity: 0; transition: opacity 0.25s;">
+                <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5 text-sm shrink-0"></i>
+                <span class="flex-1">Đăng nhập thành công! Xin chào Quản trị viên Hệ thống.</span>
+            </div></div>
 
-    <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <div class="flex flex-wrap items-center gap-2">
@@ -3119,10 +1929,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </footer>
 
     <script>
-        // =========================================================================
-        // 1. CẤU HÌNH DỮ LIỆU CHUẨN TỪ BRIEF, GOOGLE SHEET & DANH MỤC 2026
-        // =========================================================================
-
         const INITIAL_APPROVED_FOLDERS = [
             { keyword: "Bệnh viện, phòng khám", folderName: "Bệnh viện - Phòng khám", url: "https://drive.google.com/drive/folders/1lPg6hXummWRjwhnD6IcS2kB4ajzjOHvT?usp=drive_link" },
             { keyword: "Bán buôn mỹ phẩm, chế phẩm vệ sinh", folderName: "Bán buôn mỹ phẩm - chế phẩm vệ sinh", url: "https://drive.google.com/drive/folders/1c6ZeDgAiiHPAECB9XCfhVbv2p4TQv0Lo?usp=drive_link" },
@@ -3640,6 +2446,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         let approvedFolders = [];
         let selectedSectorId = null;
         let cachedMstDirectory = {};
+        const addressConversionCache = new Map();
 
         function handleMSTPaste(event) {
             const clipboardData = event.clipboardData || window.clipboardData;
@@ -4199,6 +3006,45 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             return pagesText.join("\n\n").trim();
         }
 
+        async function runBrowserOcrFallback(file, isPdf, statusEl) {
+            if (!window.Tesseract) return "";
+            try {
+                if (statusEl) {
+                    statusEl.textContent = "Đang chạy bộ nhận diện chữ OCR tiếng Việt trực tiếp trên trình duyệt (lần đầu tải gói ngôn ngữ có thể mất 5–10 giây)...";
+                }
+                if (isPdf && window.pdfjsLib) {
+                    const buffer = await file.arrayBuffer();
+                    const doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+                    const maxPages = Math.min(doc.numPages || 1, 2);
+                    const pageTexts = [];
+                    for (let p = 1; p <= maxPages; p++) {
+                        if (statusEl) {
+                            statusEl.textContent = `Đang quét OCR trang ${p}/${maxPages} của file PDF...`;
+                        }
+                        const page = await doc.getPage(p);
+                        const viewport = page.getViewport({ scale: 2 });
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.floor(viewport.width);
+                        canvas.height = Math.floor(viewport.height);
+                        const ctx = canvas.getContext("2d");
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        await page.render({ canvasContext: ctx, viewport }).promise;
+                        const result = await window.Tesseract.recognize(canvas, "vie+eng");
+                        const txt = String(result?.data?.text || "").trim();
+                        if (txt) pageTexts.push(`--- Trang ${p} ---\n${txt}`);
+                    }
+                    return pageTexts.join("\n\n").trim();
+                } else {
+                    const result = await window.Tesseract.recognize(file, "vie+eng");
+                    return String(result?.data?.text || "").trim();
+                }
+            } catch (ocrErr) {
+                console.warn("Lỗi OCR trên trình duyệt:", ocrErr);
+                return "";
+            }
+        }
+
         function parseGpkdFieldsFromRawText(rawText, fileName = "") {
             const text = String(rawText || "").replace(/\r\n/g, "\n").trim();
             const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
@@ -4297,12 +3143,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             const emptyState = document.getElementById("gpkd-empty-state");
             const loadingState = document.getElementById("gpkd-loading-state");
+            const loadingStatus = document.getElementById("gpkd-loading-status");
             const resultState = document.getElementById("gpkd-result-state");
             const reextractBtn = document.getElementById("btn-reextract-gpkd");
 
             if (emptyState) emptyState.classList.add("hidden");
             if (resultState) resultState.classList.add("hidden");
             if (loadingState) loadingState.classList.remove("hidden");
+            if (loadingStatus) {
+                loadingStatus.textContent = "Hệ thống đang bóc tách Tên đơn vị, Mã số thuế, Địa chỉ, Người đại diện pháp luật và toàn văn GPKD. Vui lòng đợi trong giây lát.";
+            }
             if (reextractBtn) reextractBtn.disabled = true;
 
             try {
@@ -4313,7 +3163,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     try {
                         pdfExtractedText = await extractPdfTextWithPdfJs(currentGpkdFile);
                     } catch (pdfErr) {
-                        console.warn("Không đọc được text lớp PDF trực tiếp, sẽ thử gửi file:", pdfErr);
+                        console.warn("Không đọc được text lớp PDF trực tiếp, sẽ thử bộ nhận diện:", pdfErr);
                     }
                 }
 
@@ -4423,30 +3273,39 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 };
 
                 let parsed = null;
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 5000);
-                    const response = await fetch(apiUrl, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload),
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
+                const isInsidePreviewFrame = window.parent && window.parent !== window;
+                if (isInsidePreviewFrame || apiKey) {
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 8000);
+                        const response = await fetch(apiUrl, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload),
+                            signal: controller.signal
+                        });
+                        clearTimeout(timer);
 
-                    if (response && response.ok) {
-                        const result = await response.json();
-                        const rawJsonStr = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (rawJsonStr) {
-                            parsed = JSON.parse(rawJsonStr);
+                        if (response && response.ok) {
+                            const result = await response.json();
+                            const rawJsonStr = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (rawJsonStr) {
+                                parsed = JSON.parse(rawJsonStr);
+                            }
                         }
+                    } catch (apiErr) {
+                        console.warn("Chuyển sang bộ đọc trực tiếp trên trình duyệt:", apiErr);
                     }
-                } catch (apiErr) {
-                    console.warn("Bỏ qua hoặc lỗi gọi API trực tiếp trên GitHub:", apiErr);
                 }
 
-                if (!parsed && pdfExtractedText) {
-                    parsed = parseGpkdFieldsFromRawText(pdfExtractedText, currentGpkdFile.name);
+                if (!parsed) {
+                    let extractedText = pdfExtractedText;
+                    if (!extractedText || extractedText.length < 30) {
+                        extractedText = await runBrowserOcrFallback(currentGpkdFile, isPdf, loadingStatus);
+                    }
+                    if (extractedText && extractedText.length >= 10) {
+                        parsed = parseGpkdFieldsFromRawText(extractedText, currentGpkdFile.name);
+                    }
                 }
 
                 if (!parsed) {
@@ -4645,7 +3504,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             };
         }
 
-        function renderAddressEraNoticeHtml(status, fieldKey = "") {
+        function renderAddressEraNoticeHtml(status) {
             if (!status || status.state === "EMPTY") return "";
             if (status.state === "NEW") {
                 return `
@@ -5482,57 +4341,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 return openApiResult;
             }
 
-            const prompt = [
-                "Chuyển đổi địa chỉ Việt Nam từ địa giới hành chính cũ (trước sáp nhập, có thể còn cấp Quận/Huyện/Thị xã hoặc tỉnh/thành cũ) sang địa giới hành chính mới sau sáp nhập (34 tỉnh/thành phố, bỏ cấp Quận/Huyện/Thị xã).",
-                `Địa chỉ nguồn: "${rawAddr}"`,
-                "Trả về JSON gồm 2 trường: convertedAddress (chuỗi địa chỉ mới hoàn chỉnh, giữ số nhà/đường) và note (ghi chú ngắn gọn)."
-            ].join("\n");
-
-            const payload = {
-                contents: [{ role: "user", parts: [{ text: prompt }] }],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            convertedAddress: { type: "STRING" },
-                            note: { type: "STRING" }
-                        },
-                        required: ["convertedAddress"]
-                    }
-                }
-            };
-
-            const endpoints = [
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent`,
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`
-            ];
-
-            for (const url of endpoints) {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 1600);
-                try {
-                    const res = await fetch(url, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload),
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
-                    if (!res.ok) continue;
-                    const json = await res.json();
-                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                    if (!text) continue;
-                    const parsed = JSON.parse(text);
-                    const out = String(parsed.convertedAddress || "").trim();
-                    if (out && normalizeText(out) !== normalizeText(rawAddr)) {
-                        if (cacheKey) addressConversionCache.set(cacheKey, out);
-                        return out;
-                    }
-                } catch (e) {
-                    clearTimeout(timer);
-                }
-            }
             return "";
         }
 
@@ -5854,7 +4662,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
 
         let mstDebounceTimer = null;
-        let activeLookupSeq = 0;
         let lastLookedUpDigits = "";
 
         function populateGeneratorSectorSelect() {
@@ -7073,7 +5880,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         function downloadCurrentHtmlFile() {
             try {
-                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const clonedDoc = document.documentElement.cloneNode(true);
+                clonedDoc.querySelectorAll('script[data-bard-client-injected], style[data-bard-injected]').forEach(el => el.remove());
+
+                const tabIds = ["lookup", "generator", "conditional", "gpkd-ocr", "data-sync"];
+                tabIds.forEach(id => {
+                    const viewEl = clonedDoc.querySelector(`#view-${id}`);
+                    const tabEl = clonedDoc.querySelector(`#tab-${id}`);
+                    if (viewEl) viewEl.classList.toggle("hidden", id !== "lookup");
+                    if (tabEl) {
+                        if (id === "gpkd-ocr") tabEl.classList.add("hidden");
+                        if (id === "lookup") {
+                            tabEl.classList.add("border-blue-600", "text-blue-600", "font-semibold");
+                            tabEl.classList.remove("border-transparent", "text-slate-500", "font-medium");
+                        } else {
+                            tabEl.classList.remove("border-blue-600", "text-blue-600", "font-semibold");
+                            tabEl.classList.add("border-transparent", "text-slate-500", "font-medium");
+                        }
+                    }
+                });
+
+                const gate = clonedDoc.querySelector("#sync-auth-gate");
+                const protectedBox = clonedDoc.querySelector("#sync-protected-content");
+                const lockIcon = clonedDoc.querySelector("#sync-tab-lock-icon");
+                if (gate) gate.classList.remove("hidden");
+                if (protectedBox) protectedBox.classList.add("hidden");
+                if (lockIcon) lockIcon.className = "fa-solid fa-lock text-amber-500";
+
+                const htmlContent = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
                 const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
@@ -7083,7 +5917,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 link.click();
                 link.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast("Đã tải file index.html! Bro có thể đẩy lên GitHub Pages / Vercel / Netlify để dùng 1 link cố định cho cả team.", "success");
+                showToast("Đã xuất bản index.html sạch hoàn toàn! Hãy đẩy file này lên GitHub Pages.", "success");
             } catch (err) {
                 console.error("Lỗi xuất file HTML:", err);
                 showToast("Không thể xuất file trực tiếp, bro có thể sao chép code từ khung soạn thảo nhé.", "warning");
@@ -7131,7 +5965,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             try {
                 initApp();
             } catch (err) {
-                console.error("Lỗi khởi tạo giao diện preview:", err);
+                console.error("Lỗi khởi tạo giao diện:", err);
             }
         }
 
@@ -7140,12 +5974,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         } else {
             bootstrapPreviewApp();
         }
-        window.addEventListener("load", () => {
-            const lookupView = document.getElementById("view-lookup");
-            if (!lookupView || lookupView.classList.contains("hidden")) {
-                bootstrapPreviewApp();
-            }
-        });
     </script>
 
 </body></html>
